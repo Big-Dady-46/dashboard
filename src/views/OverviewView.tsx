@@ -82,7 +82,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       onMaster,
       outdated,
       totalErrors,
-      totalStorageGb: totalStorageGb.toFixed(0),
+      totalStorageGb: Math.round(totalStorageGb).toLocaleString(),
       totalQuotaGb,
       avgLatency,
     };
@@ -232,7 +232,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 />
               ))}
             </div>
-            <div className="mt-2.5 flex items-center justify-between text-[11px]">
+            <div className="mt-2.5 flex items-center justify-between gap-2 whitespace-nowrap text-[10.5px]">
               <span className="text-ink-muted">{apiErrors.length} endpoints</span>
               <span className="font-medium text-red-600">
                 {stats.totalErrors > 50 ? '+4.2%' : '-12.4%'}
@@ -259,8 +259,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 style={{ width: `${dbPct}%` }}
               />
             </div>
-            <div className="mt-2.5 flex items-center justify-between text-[11px]">
-              <span className="text-ink-muted">{stats.totalStorageGb} GB used</span>
+            <div className="mt-2.5 flex items-center justify-between gap-2 whitespace-nowrap text-[10.5px]">
+              <span className="text-ink-muted">{stats.totalStorageGb} GB</span>
               <span className={stats.dbCritical > 0 ? 'font-medium text-red-600' : 'font-medium text-[#15803D]'}>
                 {stats.dbCritical} critical
               </span>
@@ -283,7 +283,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 style={{ width: `${deployPct}%` }}
               />
             </div>
-            <div className="mt-2.5 flex items-center justify-between text-[11px]">
+            <div className="mt-2.5 flex items-center justify-between gap-2 whitespace-nowrap text-[10.5px]">
               <span className="text-ink-muted">{stats.onMaster} synced</span>
               <span className="font-medium text-[#B8500B]">{stats.outdated} pending</span>
             </div>
@@ -311,9 +311,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 />
               ))}
             </div>
-            <div className="mt-2.5 flex items-center justify-between text-[11px]">
+            <div className="mt-2.5 flex items-center justify-between gap-2 whitespace-nowrap text-[10.5px]">
               <span className="text-ink-muted">4 regions</span>
-              <span className="font-medium text-[#15803D]">99.98% up</span>
+              <span className="font-medium text-[#15803D]">99.98%</span>
             </div>
           </div>
         </div>
@@ -321,7 +321,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
       {/* Traffic Chart + Fleet Health */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <Panel className="p-5 xl:col-span-2">
+        <Panel className="flex flex-col p-5 xl:col-span-2">
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-display text-base font-semibold text-[#111111]">
@@ -348,7 +348,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
           </div>
 
-          <div className="h-[260px] w-full">
+          <div className="min-h-[260px] flex-1 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData} margin={{ top: 6, right: 8, left: -20, bottom: 0 }}>
                 <defs>

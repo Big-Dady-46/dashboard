@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bell,
   CheckCircle2,
@@ -69,6 +69,11 @@ const sectionLabels: Record<NavSection, string> = {
 
 export function App() {
   const [active, setActive] = useState<NavSection>('overview');
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [active]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -506,10 +511,21 @@ export function App() {
               <span className="text-borderStrong">/</span>
               <span className="font-medium text-[#111111]">{sectionLabels[active]}</span>
             </div>
-            <div className="hidden items-center gap-1.5 rounded-full border border-[#15803D]/35 bg-[#15803D]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#14532D] xl:inline-flex">
-              <StatusDot status="live" pulse />
-              All Systems Operational
-            </div>
+            {badges.failedMigrations > 0 || badges.dbIssues > 0 ? (
+              <button
+                type="button"
+                onClick={() => setActive(badges.failedMigrations > 0 ? 'migrations' : 'databases')}
+                className="hidden items-center gap-1.5 rounded-full border border-[#F47A1F]/40 bg-[#FFF3E8] px-2.5 py-0.5 text-[11px] font-medium text-[#B8500B] transition-colors hover:bg-[#FDE4CE] xl:inline-flex"
+              >
+                <StatusDot status="warn" pulse />
+                {badges.failedMigrations + badges.dbIssues} Alerts Active
+              </button>
+            ) : (
+              <div className="hidden items-center gap-1.5 rounded-full border border-[#15803D]/35 bg-[#15803D]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#14532D] xl:inline-flex">
+                <StatusDot status="live" pulse />
+                All Systems Operational
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -591,7 +607,7 @@ export function App() {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-6 sm:px-8">
+        <main ref={mainRef} className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-6 sm:px-8">
           <div className="mx-auto w-full max-w-[1400px]">
             {active === 'overview' && (
               <OverviewView

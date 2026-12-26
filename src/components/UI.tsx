@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
 export const StatusDot: React.FC<{
@@ -155,6 +155,15 @@ export const Modal: React.FC<{
   maxWidth?: string;
   children: React.ReactNode;
 }> = ({ open, onClose, title, subtitle, maxWidth = 'max-w-lg', children }) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
     <div
@@ -162,6 +171,9 @@ export const Modal: React.FC<{
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         className={`w-full ${maxWidth} overflow-hidden rounded-2xl border border-borderSoft bg-white shadow-softModal animate-slide-up`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -171,6 +183,8 @@ export const Modal: React.FC<{
             {subtitle && <p className="mt-0.5 text-xs font-normal text-ink-secondary">{subtitle}</p>}
           </div>
           <button
+            type="button"
+            aria-label="Close modal"
             onClick={onClose}
             className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-subtle hover:text-[#111111]"
           >
@@ -190,6 +204,15 @@ export const Drawer: React.FC<{
   subtitle?: string;
   children: React.ReactNode;
 }> = ({ open, onClose, title, subtitle, children }) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
     <div
@@ -197,6 +220,9 @@ export const Drawer: React.FC<{
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         className="flex h-full w-full max-w-md flex-col border-l border-borderSoft bg-white shadow-softModal animate-slide-left"
         onClick={(e) => e.stopPropagation()}
       >
@@ -206,6 +232,8 @@ export const Drawer: React.FC<{
             {subtitle && <p className="mt-0.5 font-mono text-xs text-ink-secondary">{subtitle}</p>}
           </div>
           <button
+            type="button"
+            aria-label="Close panel"
             onClick={onClose}
             className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-subtle hover:text-[#111111]"
           >

@@ -145,7 +145,7 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
                   { id: 'all', label: `All (${websites.length})` },
                   { id: 'active', label: `Active (${websites.filter((w) => w.status === 'active').length})` },
                   { id: 'inactive', label: `Inactive (${websites.filter((w) => w.status === 'inactive').length})` },
-                  { id: 'unverified', label: 'Pending DNS' },
+                  { id: 'unverified', label: `Pending DNS (${websites.filter((w) => !w.domainVerified).length})` },
                 ] as const
               ).map((tab) => (
                 <button
