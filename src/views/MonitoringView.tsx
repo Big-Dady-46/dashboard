@@ -315,7 +315,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                       {job.status === 'failed' ? (
                         <button
                           onClick={() => onRetryJob(job.id)}
-                          className="inline-flex items-center gap-1 rounded-md border border-[#F47A1F]/45 bg-[#FFF3E8] px-2.5 py-1 text-[11px] font-medium text-[#B8500B] hover:bg-[#111111] text-white"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#F47A1F]/45 bg-[#FFF3E8] px-2.5 py-1 text-[11px] font-medium text-[#B8500B] transition-colors hover:bg-[#111111] hover:text-white"
                         >
                           <RotateCw className="h-3 w-3" />
                           Retry

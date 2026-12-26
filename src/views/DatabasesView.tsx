@@ -365,7 +365,7 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
           <div className="rounded-xl border border-[#F47A1F]/40 bg-[#FFF3E8] p-3.5 text-xs text-[#9A3412]">
             Restoring snapshot <strong className="font-mono">{restoreTarget?.id}</strong> will create
             a pre-restore safety backup before rolling back{' '}
-            <strong className="text-white">{restoreTarget?.siteName}</strong>.
+            <strong className="font-medium text-[#111111]">{restoreTarget?.siteName}</strong>.
           </div>
           <div className="space-y-1.5 rounded-xl border border-borderSoft bg-canvas p-3 font-mono text-[11px] text-ink-muted">
             <div className="flex justify-between">
