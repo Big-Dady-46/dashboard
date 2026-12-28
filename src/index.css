@@ -193,15 +193,81 @@
   }
 }
 
-/* ---- AI Dashboard v2 Motion Choreography (top-level so Tailwind never strips keyframes) ---- */
+/* ---- EXACT CodeXr AI Dashboard v2 Motion Choreography ---- */
+:root {
+  --ai-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ai-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 @keyframes aiFadeUp {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.985);
+    transform: translateY(14px) scale(0.985);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes aiCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes aiRiseBlur {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes aiWordIn {
+  from {
+    opacity: 0;
+    transform: translateY(65%) rotate(2deg);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes aiPopScale {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes aiWordmarkWipe {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
   }
 }
 
@@ -233,8 +299,8 @@
 
 @keyframes aiBarRise {
   from {
-    transform: scaleY(0.08);
-    opacity: 0.3;
+    transform: scaleY(0.05);
+    opacity: 0.25;
   }
   to {
     transform: scaleY(1);
@@ -242,14 +308,12 @@
   }
 }
 
-@keyframes aiCardIn {
+@keyframes aiFillIn {
   from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.968);
+    transform: scaleX(0);
   }
   to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: scaleX(1);
   }
 }
 
@@ -264,19 +328,54 @@
   }
 }
 
+@keyframes aiRowIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
 .ai-fade-up {
   will-change: transform, opacity;
-  animation: aiFadeUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: aiFadeUp 0.65s var(--ai-ease) both;
 }
 
 .ai-card-in {
   will-change: transform, opacity;
-  animation: aiCardIn 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: aiCardIn 0.75s var(--ai-ease) both;
+}
+
+.ai-rv {
+  will-change: transform, opacity, filter;
+  animation: aiRiseBlur 0.7s var(--ai-ease) both;
+}
+
+.ai-word-in {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+  animation: aiWordIn 0.78s var(--ai-ease) both;
+}
+
+.ai-pop-scale {
+  will-change: transform, opacity;
+  animation: aiPopScale 0.55s var(--ai-spring) both;
+}
+
+.ai-wordmark-wipe {
+  display: inline-block;
+  will-change: clip-path, transform, opacity;
+  animation: aiWordmarkWipe 0.68s var(--ai-ease) both;
 }
 
 .ai-pop-in {
   will-change: transform, opacity;
-  animation: aiPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: aiPopIn 0.24s var(--ai-ease) both;
 }
 
 .ai-pulse-halo {
@@ -286,12 +385,34 @@
 .ai-bar-rise {
   transform-origin: bottom;
   will-change: transform, opacity;
-  animation: aiBarRise 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: aiBarRise 0.78s var(--ai-ease) both;
+}
+
+.ai-fill-in {
+  transform-origin: left;
+  will-change: transform;
+  animation: aiFillIn 0.9s var(--ai-ease) both;
 }
 
 .ai-tile-pop {
   will-change: transform, opacity;
-  animation: aiTilePop 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: aiTilePop 0.45s var(--ai-ease) both;
+}
+
+.ai-row-in {
+  will-change: transform, opacity, clip-path;
+  animation: aiRowIn 0.55s var(--ai-ease) both;
+}
+
+/* Tactile spring press on buttons & switches inside AI Dashboard v2 */
+.ai-v2-root button {
+  transition: transform 0.22s var(--ai-ease), background-color 0.22s var(--ai-ease), color 0.22s var(--ai-ease), box-shadow 0.22s var(--ai-ease), opacity 0.22s var(--ai-ease);
+}
+.ai-v2-root button:active {
+  transform: scale(0.97);
+}
+.ai-v2-root button[aria-label^="Toggle"] span {
+  transition: left 0.4s var(--ai-spring), width 0.2s var(--ai-ease);
 }
 
 /* Reduce motion mode toggled from Settings gear */

@@ -497,39 +497,44 @@ export default function AiDashboardV2() {
       <div key={introKey} className="w-full px-4 pt-4 sm:px-6 lg:px-8">
         {/* TOP HEADER BAR — clean single-row on desktop, matching codexrui AI Dashboard v2 */}
         <header className="mb-7 flex flex-wrap items-center justify-between gap-2.5 lg:flex-nowrap">
-          {/* Left: Solid Orange Circle Logo with crisp C mark + lowercase wordmark */}
+          {/* Left: Solid Orange Circle Logo (popScale) + wordmark (left-to-right wipe) */}
           <button
             type="button"
             onClick={() => navigate('overview')}
             className="flex shrink-0 items-center gap-2"
           >
             <span
-              className="flex h-9 w-9 items-center justify-center rounded-full text-white"
+              className="ai-pop-scale flex h-9 w-9 items-center justify-center rounded-full text-white"
               style={{
                 backgroundColor: currentAccent.color,
                 boxShadow: `0 6px 16px -6px color-mix(in srgb, ${currentAccent.color} 55%, transparent)`,
+                animationDelay: '40ms',
               }}
             >
               <span className="text-[17px] font-bold leading-none">C</span>
             </span>
-            <span className="text-[17px] font-semibold tracking-[-0.03em] text-[#181818] xl:text-[18px]">
+            <span
+              className="ai-wordmark-wipe text-[17px] font-semibold tracking-[-0.03em] text-[#181818] xl:text-[18px]"
+              style={{ animationDelay: '130ms' }}
+            >
               contentflow
             </span>
           </button>
 
-          {/* Center: Clean Floating Pill Nav Cluster (guaranteed single row on desktop) */}
+          {/* Center: Clean Floating Pill Nav Cluster (staggered blur-in) */}
           <nav
             aria-label="Primary navigation"
             className="order-3 flex w-full min-w-0 items-center gap-1 overflow-x-auto pb-1 lg:order-2 lg:w-auto lg:justify-center lg:pb-0 xl:gap-1.5"
           >
-            {NAV_PILLS.map((item) => {
+            {NAV_PILLS.map((item, navIdx) => {
               const isAct = active === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => navigate(item.id)}
-                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-medium transition-all xl:gap-1.5 xl:px-3 xl:py-2 xl:text-[12px] ${
+                  style={{ animationDelay: `${160 + navIdx * 45}ms` }}
+                  className={`ai-rv inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-medium transition-all xl:gap-1.5 xl:px-3 xl:py-2 xl:text-[12px] ${
                     isAct
                       ? 'bg-[#181818] text-white shadow-[0_6px_16px_-8px_rgba(24,24,24,0.5)]'
                       : 'bg-white text-[#4B4D54] hover:bg-[#ECECEE] hover:text-[#181818]'
@@ -811,10 +816,21 @@ export default function AiDashboardV2() {
             {/* Page Header Row */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h1 className="text-[32px] font-medium leading-tight tracking-[-0.03em] text-[#181818] sm:text-[38px]">
-                  {currentLang.greeting}
+                <h1 className="overflow-hidden text-[32px] font-medium leading-tight tracking-[-0.03em] text-[#181818] sm:text-[38px]">
+                  {currentLang.greeting.split(' ').map((word, wi) => (
+                    <span
+                      key={wi}
+                      className="ai-word-in mr-2.5"
+                      style={{ animationDelay: `${260 + wi * 75}ms` }}
+                    >
+                      {word}
+                    </span>
+                  ))}
                 </h1>
-                <p className="mt-1 text-[13.5px] text-[#7A7D85]">
+                <p
+                  className="ai-rv mt-1 text-[13.5px] text-[#7A7D85]"
+                  style={{ animationDelay: '400ms' }}
+                >
                   {currentLang.sub} {stats.total} websites, isolated databases &amp; releases
                 </p>
               </div>
@@ -1621,8 +1637,12 @@ export default function AiDashboardV2() {
                       </div>
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                         <div
-                          className="h-1.5 rounded-full transition-all duration-300"
-                          style={{ width: `${g.pct}%`, backgroundColor: currentAccent.color }}
+                          className="ai-fill-in h-1.5 rounded-full transition-all duration-300"
+                          style={{
+                            width: `${g.pct}%`,
+                            animationDelay: '620ms',
+                            backgroundColor: currentAccent.color,
+                          }}
                         />
                       </div>
                     </div>
@@ -1853,7 +1873,11 @@ export default function AiDashboardV2() {
                 </div>
                 <div className="divide-y divide-[#F0F0F2]">
                   {auditLogs.slice(0, 6).map((log, i) => (
-                    <div key={log.id} className="flex items-center justify-between gap-3 py-3 text-xs">
+                    <div
+                      key={log.id}
+                      className="ai-row-in flex items-center justify-between gap-3 py-3 text-xs"
+                      style={{ animationDelay: `${260 + i * 55}ms` }}
+                    >
                       <div className="flex min-w-0 items-center gap-3">
                         <span
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
