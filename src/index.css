@@ -193,7 +193,55 @@
 
   .ai-bar-rise {
     transform-origin: bottom;
-    animation: aiBarRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: aiBarRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Staggered card choreography */
+  @keyframes aiCardIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.975);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes aiTilePop {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes aiShimmer {
+    0% {
+      transform: translateX(-120%);
+    }
+    100% {
+      transform: translateX(180%);
+    }
+  }
+
+  .ai-card-in {
+    animation: aiCardIn 0.58s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ai-tile-pop {
+    animation: aiTilePop 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ai-progress-fill {
+    transition: width 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ai-press:active {
+    transform: scale(0.96);
   }
 
   /* Reduce motion mode toggled from Settings gear */

@@ -128,6 +128,27 @@ const heatBg = (lvl: number, accent: string) =>
     ? '#ECECEE'
     : '#F4F4F5';
 
+function useCountUp(target: number, duration = 680, key = 0, enabled = true): number {
+  const [val, setVal] = useState(enabled ? 0 : target);
+  useEffect(() => {
+    if (!enabled) {
+      setVal(target);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setVal(Math.round(target * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration, key, enabled]);
+  return val;
+}
+
 const RBAC_INIT = [
   { role: 'Owner', perms: [true, true, true, true, true, true] },
   { role: 'Principal Admin', perms: [true, true, true, true, false, true] },
@@ -312,6 +333,12 @@ export default function AiDashboardV2() {
   const failedJobsCount = jobs.filter((j) => j.status === 'failed').length;
   const totalOpenAlerts = openSecurityAlerts + migFailed + failedJobsCount;
   const periodErrors = Math.max(1, Math.round(stats.errors24h * currentPeriod.errScale));
+
+  const reqTargetNum = Number(currentPeriod.requests.replace(/,/g, '')) || 0;
+  const animTotal = useCountUp(stats.total, 620, introKey, !reduceMotion);
+  const animReq = useCountUp(reqTargetNum, 820, introKey, !reduceMotion);
+  const animErr = useCountUp(periodErrors, 640, introKey, !reduceMotion);
+  const animHealthyDbs = useCountUp(stats.healthyDbs, 680, introKey, !reduceMotion);
 
   const activePct = Math.round((stats.activeCount / Math.max(1, stats.total)) * 100);
   const dbPct = Math.round((stats.healthyDbs / Math.max(1, stats.total)) * 100);
@@ -919,8 +946,9 @@ export default function AiDashboardV2() {
                           {Array.from({ length: h }).map((_, row) => (
                             <span
                               key={row}
-                              className="h-2.5 w-2.5 rounded-[3px]"
+                              className="ai-tile-pop h-2.5 w-2.5 rounded-[3px]"
                               style={{
+                                animationDelay: `${(col * 55 + row * 35)}ms`,
                                 backgroundColor:
                                   col >= 4 && row >= h - 2
                                     ? `color-mix(in srgb, ${currentAccent.color} 55%, white)`
@@ -951,7 +979,7 @@ export default function AiDashboardV2() {
 
                       <div className="mt-7 flex items-center gap-3.5">
                         <div className="text-[46px] font-medium leading-none tracking-[-0.035em] text-[#181818] tabular-nums sm:text-[54px]">
-                          {hideTotal ? '••' : stats.total}
+                          {hideTotal ? '••' : animTotal}
                           <span className="ml-2 text-[20px] font-normal text-[#8E9299]">sites</span>
                         </div>
                         <button
@@ -1021,13 +1049,16 @@ export default function AiDashboardV2() {
 
                   <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
                     {/* Card 1: Total Requests — exact clean codexrui proportion */}
-                    <div className="flex flex-col justify-between rounded-[26px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.024)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-18px_rgba(24,24,24,0.14)]">
+                    <div
+                      className="ai-card-in flex flex-col justify-between rounded-[26px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.024)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-18px_rgba(24,24,24,0.14)]"
+                      style={{ animationDelay: '70ms' }}
+                    >
                       <div className="flex items-center gap-2 text-[14px] font-medium text-[#181818]">
                         <Activity className="h-4 w-4 text-[#5E6068]" />
                         <span>Total Requests</span>
                       </div>
                       <div className="mt-5 text-[32px] font-medium leading-none tracking-[-0.03em] text-[#181818] tabular-nums">
-                        {currentPeriod.requests}
+                        {animReq.toLocaleString()}
                       </div>
                       <div className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11.5px]">
                         <span
@@ -1042,13 +1073,16 @@ export default function AiDashboardV2() {
                     </div>
 
                     {/* Card 2: Active Errors — exact clean codexrui proportion */}
-                    <div className="flex flex-col justify-between rounded-[26px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.024)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-18px_rgba(24,24,24,0.14)]">
+                    <div
+                      className="ai-card-in flex flex-col justify-between rounded-[26px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.024)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-18px_rgba(24,24,24,0.14)]"
+                      style={{ animationDelay: '130ms' }}
+                    >
                       <div className="flex items-center gap-2 text-[14px] font-medium text-[#181818]">
                         <AlertTriangle className="h-4 w-4 text-[#5E6068]" />
                         <span>Active Errors</span>
                       </div>
                       <div className="mt-5 text-[32px] font-medium leading-none tracking-[-0.03em] text-[#181818] tabular-nums">
-                        {periodErrors}
+                        {animErr}
                       </div>
                       <div className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11.5px]">
                         <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#E11D48] text-[9px] text-white">
@@ -1060,13 +1094,16 @@ export default function AiDashboardV2() {
                     </div>
 
                     {/* Card 3: Healthy Databases — exact clean codexrui proportion */}
-                    <div className="flex flex-col justify-between rounded-[26px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.024)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-18px_rgba(24,24,24,0.14)]">
+                    <div
+                      className="ai-card-in flex flex-col justify-between rounded-[26px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.024)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-18px_rgba(24,24,24,0.14)]"
+                      style={{ animationDelay: '190ms' }}
+                    >
                       <div className="flex items-center gap-2 text-[14px] font-medium text-[#181818]">
                         <Database className="h-4 w-4 text-[#5E6068]" />
                         <span>Healthy Databases</span>
                       </div>
                       <div className="mt-5 text-[32px] font-medium leading-none tracking-[-0.03em] text-[#181818] tabular-nums">
-                        {stats.healthyDbs}
+                        {animHealthyDbs}
                         <span className="ml-1.5 text-[20px] font-normal text-[#9CA3AF]">/ {stats.total}</span>
                       </div>
                       <div className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11.5px]">
@@ -1087,8 +1124,9 @@ export default function AiDashboardV2() {
                       role="button"
                       tabIndex={0}
                       onKeyDown={(e) => e.key === 'Enter' && setOverviewTab('reports')}
-                      className="group relative flex cursor-pointer flex-col justify-end overflow-hidden rounded-[26px] p-6 text-white transition-all duration-200 hover:-translate-y-0.5"
+                      className="ai-card-in group relative flex cursor-pointer flex-col justify-end overflow-hidden rounded-[26px] p-6 text-white transition-all duration-200 hover:-translate-y-0.5"
                       style={{
+                        animationDelay: '250ms',
                         background: `linear-gradient(145deg, ${currentAccent.color} 0%, ${currentAccent.end} 100%)`,
                         boxShadow: `0 14px 32px -16px color-mix(in srgb, ${currentAccent.end} 48%, transparent)`,
                         minHeight: '166px',
@@ -1485,7 +1523,10 @@ export default function AiDashboardV2() {
             {/* ROW 1 — Deployment Overview (12-month bar chart) + Dark Infrastructure Targets Card */}
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
               {/* LEFT: 12-Month Top-Cap Fade Bar Chart */}
-              <div className="rounded-[24px] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] xl:col-span-6">
+              <div
+                className="ai-card-in rounded-[24px] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] xl:col-span-6"
+                style={{ animationDelay: '280ms' }}
+              >
                 <div className="mb-4 flex items-center justify-between">
                   <div>
                     <h2 className="text-[16px] font-medium text-[#181818]">Deployment Overview</h2>
@@ -1501,7 +1542,7 @@ export default function AiDashboardV2() {
                 </div>
 
                 <div className="grid grid-cols-12 items-end gap-2 pt-4">
-                  {MONTHLY_CAPS.map((bar) => {
+                  {MONTHLY_CAPS.map((bar, barIdx) => {
                     const isSel = selectedMonth === bar.m;
                     return (
                       <button
@@ -1520,6 +1561,7 @@ export default function AiDashboardV2() {
                             className="ai-bar-rise w-full max-w-[30px] overflow-hidden rounded-t-[4px] transition-all duration-200 group-hover:opacity-90"
                             style={{
                               height: `${bar.v}%`,
+                              animationDelay: `${barIdx * 40}ms`,
                               background: isSel
                                 ? `linear-gradient(180deg, color-mix(in srgb, ${currentAccent.color} 32%, transparent) 0%, transparent 100%)`
                                 : 'linear-gradient(180deg, rgba(24,24,24,0.09) 0%, rgba(24,24,24,0.01) 100%)',
@@ -1541,7 +1583,10 @@ export default function AiDashboardV2() {
               </div>
 
               {/* RIGHT: Signature Dark Charcoal Infrastructure Targets Card */}
-              <div className="flex flex-col justify-between rounded-[26px] bg-[#181818] p-6 text-white shadow-[0_14px_34px_-18px_rgba(0,0,0,0.45)] xl:col-span-6">
+              <div
+                className="ai-card-in flex flex-col justify-between rounded-[26px] bg-[#181818] p-6 text-white shadow-[0_14px_34px_-18px_rgba(0,0,0,0.45)] xl:col-span-6"
+                style={{ animationDelay: '330ms' }}
+              >
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#181818]">
@@ -1978,8 +2023,11 @@ export default function AiDashboardV2() {
                         <div
                           key={ci}
                           title={`Week ${ci + 1}, Day ${ri + 1} · ${val === 0 ? 'No' : val * 3} fleet events`}
-                          className="aspect-square rounded-[3px] transition-transform hover:scale-125"
-                          style={{ backgroundColor: heatBg(val, currentAccent.color) }}
+                          className="ai-tile-pop aspect-square rounded-[3px] transition-transform hover:scale-125"
+                          style={{
+                            animationDelay: `${Math.min(600, ci * 10 + ri * 18)}ms`,
+                            backgroundColor: heatBg(val, currentAccent.color),
+                          }}
                         />
                       ))}
                     </div>
