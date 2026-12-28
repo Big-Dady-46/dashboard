@@ -88,7 +88,7 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
         actions={
           <button
             onClick={onOpenModal}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#F47A1F] px-3.5 py-2 text-xs font-medium text-white transition-all hover:bg-[#DC6A14] shadow-orangeGlow"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#222220] px-4 py-2 text-xs font-medium text-white rounded-full transition-colors hover:bg-[#33332F]"
           >
             <Play className="h-3.5 w-3.5" />
             Release Migration
@@ -110,24 +110,46 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
                   setSelectedId(mig.id);
                   setSiteFilter(failed > 0 ? 'failed' : 'all');
                 }}
-                className={`w-full rounded-xl border p-3.5 text-left transition-all ${
+                className={`w-full rounded-[20px] border p-4 text-left transition-all ${
                   isSelected
-                    ? 'border-[#F47A1F] bg-[#FFF3E8]'
-                    : 'border-borderSoft bg-white hover:border-borderStrong'
+                    ? 'glass-dark-card border-white/10 text-white'
+                    : 'glass-card border-white/75 text-[#1C1C1A] hover:bg-white/75'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-mono text-[10px] text-[#B8500B]">{mig.version}</span>
+                  <span
+                    className={`font-mono text-[10.5px] font-medium ${
+                      isSelected ? 'text-[#F8D55C]' : 'text-[#444038]'
+                    }`}
+                  >
+                    {mig.version}
+                  </span>
                   {failed > 0 ? (
-                    <Badge variant="error">{failed} failed</Badge>
+                    <span
+                      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${
+                        isSelected
+                          ? 'border-rose-400/35 bg-rose-500/20 text-rose-200'
+                          : 'border-rose-500/25 bg-rose-500/15 text-rose-800'
+                      }`}
+                    >
+                      {failed} failed
+                    </span>
                   ) : (
                     <Badge variant="live">Complete</Badge>
                   )}
                 </div>
-                <div className="mt-1.5 text-xs font-medium text-[#111111] leading-snug">
+                <div
+                  className={`mt-2 text-xs font-medium leading-snug ${
+                    isSelected ? 'text-[#F8F7F4]' : 'text-[#1C1C1A]'
+                  }`}
+                >
                   {mig.name}
                 </div>
-                <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-ink-muted">
+                <div
+                  className={`mt-2.5 flex items-center justify-between font-mono text-[10px] ${
+                    isSelected ? 'text-white/60' : 'text-[#444038]'
+                  }`}
+                >
                   <span>
                     {done}/{mig.results.length} sites
                   </span>
@@ -145,12 +167,12 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Layers className="h-4 w-4 text-[#F47A1F]" />
-                    <h2 className="font-display text-base font-semibold text-[#111111]">
+                    <Layers className="h-4 w-4 text-[#4A3B00]" />
+                    <h2 className="font-display text-base font-semibold text-[#1C1C1A]">
                       {activeMigration.name}
                     </h2>
                   </div>
-                  <p className="mt-1 font-mono text-[11px] text-ink-secondary">
+                  <p className="mt-1 font-mono text-[11px] text-[#2E2C27]">
                     {activeMigration.filename} · Released {activeMigration.releasedAt} by{' '}
                     {activeMigration.author}
                   </p>
@@ -171,7 +193,7 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
               <div className="mt-5">
                 <div className="mb-2 flex items-center justify-between text-xs">
                   <span className="text-[#3F3F46]">Fleet Execution Progress</span>
-                  <span className="font-mono font-medium text-[#111111]">
+                  <span className="font-mono font-medium text-[#1C1C1A]">
                     {Math.round((summary.completed / Math.max(1, summary.total)) * 100)}% (
                     {summary.completed}/{summary.total})
                   </span>
@@ -183,30 +205,32 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
                   height="h-2.5"
                 />
                 <div className="mt-3 flex flex-wrap items-center gap-4 font-mono text-[11px]">
-                  <span className="flex items-center gap-1.5 text-[#15803D]">
+                  <span className="flex items-center gap-1.5 text-[#1E6B38]">
                     <StatusDot status="live" /> {summary.completed} Completed
                   </span>
                   <span className="flex items-center gap-1.5 text-red-600">
                     <StatusDot status="error" /> {summary.failed} Failed
                   </span>
                   {summary.running > 0 && (
-                    <span className="flex items-center gap-1.5 text-[#F47A1F]">
+                    <span className="flex items-center gap-1.5 text-[#4A3B00]">
                       <StatusDot status="warn" pulse /> {summary.running} Running
                     </span>
                   )}
                 </div>
               </div>
 
-              {/* Recessed SQL Preview */}
-              <div className="mt-5 overflow-hidden rounded-xl border border-[#222226] bg-[#111111] text-zinc-100">
-                <div className="flex items-center justify-between border-b border-borderSoft px-3.5 py-2">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-ink-secondary">
-                    <Code2 className="h-3.5 w-3.5 text-[#F47A1F]" />
+              {/* Signature Glassy Dark SQL Preview */}
+              <div className="glass-dark-card mt-5 overflow-hidden rounded-[20px] text-[#F8F7F4]">
+                <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.04] px-4 py-2.5">
+                  <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-wider text-white/85">
+                    <Code2 className="h-3.5 w-3.5 text-[#F8D55C]" />
                     SQL Preview
                   </span>
-                  <span className="font-mono text-[10px] text-ink-muted">transactional batch</span>
+                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[10px] text-white/70">
+                    transactional batch
+                  </span>
                 </div>
-                <pre className="overflow-x-auto p-3.5 font-mono text-[11px] leading-relaxed text-zinc-100">
+                <pre className="overflow-x-auto p-4 font-mono text-[11.5px] leading-relaxed text-[#F8F7F4]/95">
                   {activeMigration.sqlPreview}
                 </pre>
               </div>
@@ -214,11 +238,11 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
 
             {/* Per-site results */}
             <Panel className="overflow-hidden">
-              <div className="flex flex-col gap-3 border-b border-borderSoft px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="font-display text-sm font-medium text-[#111111]">
+              <div className="flex flex-col gap-3 border-b border-black/[0.12] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                <h3 className="font-display text-sm font-medium text-[#1C1C1A]">
                   Per-Website Execution Status
                 </h3>
-                <div className="inline-flex rounded-lg border border-borderSoft bg-canvas p-0.5">
+                <div className="inline-flex rounded-lg border border-black/[0.12] bg-white/45 p-0.5">
                   {(
                     [
                       { id: 'all', label: `All (${summary.total})` },
@@ -231,8 +255,8 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
                       onClick={() => setSiteFilter(t.id)}
                       className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
                         siteFilter === t.id
-                          ? 'bg-[#111111] text-white'
-                          : 'text-ink-secondary hover:text-[#27272A]'
+                          ? 'bg-[#222220] text-white'
+                          : 'text-[#2E2C27] hover:text-[#27272A]'
                       }`}
                     >
                       {t.label}
@@ -241,22 +265,22 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
                 </div>
               </div>
 
-              <div className="max-h-[400px] overflow-auto">
+              <div className="max-h-[520px] overflow-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 border-b border-borderSoft bg-white">
-                    <tr className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                  <thead className="sticky top-0 z-10 border-b border-black/[0.12] bg-[#F7F3EC]/95 backdrop-blur-md">
+                    <tr className="font-mono text-[10px] uppercase tracking-wider text-[#444038]">
                       <th className="px-5 py-2.5">Website / DB</th>
                       <th className="px-4 py-2.5">Status</th>
                       <th className="px-4 py-2.5">Duration</th>
                       <th className="px-5 py-2.5 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-borderSoft">
+                  <tbody className="divide-y divide-black/[0.10]">
                     {filteredResults.map((res) => (
-                      <tr key={res.siteId} className="transition-colors hover:bg-[#FFF3E8]/45">
+                      <tr key={res.siteId} className="transition-colors hover:bg-white/45">
                         <td className="px-5 py-3">
-                          <div className="font-medium text-[#111111]">{res.siteName}</div>
-                          <div className="font-mono text-[10px] text-ink-muted">{res.dbName}</div>
+                          <div className="font-medium text-[#1C1C1A]">{res.siteName}</div>
+                          <div className="font-mono text-[10px] text-[#444038]">{res.dbName}</div>
                           {res.errorMessage && (
                             <div className="mt-1.5 flex items-start gap-1.5 rounded-md border border-red-200 bg-red-50 px-2 py-1 font-mono text-[10px] text-red-700">
                               <AlertOctagon className="mt-0.5 h-3 w-3 shrink-0" />
@@ -281,7 +305,7 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
                             {res.status}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3 font-mono text-[11px] text-ink-secondary">
+                        <td className="px-4 py-3 font-mono text-[11px] text-[#2E2C27]">
                           {res.status === 'running' ? '—' : `${(res.durationMs / 1000).toFixed(2)}s`}
                         </td>
                         <td className="px-5 py-3 text-right">
@@ -294,7 +318,7 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
                               Retry
                             </button>
                           ) : (
-                            <span className="font-mono text-[10px] text-ink-muted">—</span>
+                            <span className="font-mono text-[10px] text-[#444038]">—</span>
                           )}
                         </td>
                       </tr>
@@ -324,7 +348,7 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
               required
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              className="w-full rounded-lg border border-borderSoft bg-canvas px-3 py-2 text-xs text-[#111111] outline-none focus:border-[#F47A1F]"
+              className="w-full rounded-lg border border-black/[0.12] bg-white/75 px-3 py-2 text-xs text-[#1C1C1A] outline-none focus:border-[#222220]"
             />
           </div>
           <div>
@@ -333,7 +357,7 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
               required
               value={newFilename}
               onChange={(e) => setNewFilename(e.target.value)}
-              className="w-full rounded-lg border border-borderSoft bg-canvas px-3 py-2 font-mono text-xs text-[#111111] outline-none focus:border-[#F47A1F]"
+              className="w-full rounded-lg border border-black/[0.12] bg-white/75 px-3 py-2 font-mono text-xs text-[#1C1C1A] outline-none focus:border-[#222220]"
             />
           </div>
           <div>
@@ -343,20 +367,20 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
               rows={5}
               value={newSql}
               onChange={(e) => setNewSql(e.target.value)}
-              className="w-full rounded-lg border border-borderSoft bg-canvas p-3 font-mono text-[11px] leading-relaxed text-[#111111] outline-none focus:border-[#F47A1F]"
+              className="w-full rounded-lg border border-black/[0.12] bg-white/45 p-3 font-mono text-[11px] leading-relaxed text-[#1C1C1A] outline-none focus:border-[#222220]"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={onCloseModal}
-              className="rounded-lg border border-borderSoft px-3.5 py-2 text-xs text-[#3F3F46] hover:bg-subtle"
+              className="rounded-lg border border-black/[0.12] px-3.5 py-2 text-xs text-[#3F3F46] hover:bg-subtle"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#F47A1F] px-4 py-2 text-xs font-medium text-white hover:bg-[#DC6A14]"
+              className="rounded-lg bg-[#222220] px-4 py-2 text-xs font-medium text-white rounded-full hover:bg-[#33332F]"
             >
               Execute Across Fleet
             </button>

@@ -86,9 +86,9 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
         actions={
           <button
             onClick={runHealthCheck}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-borderSoft bg-white px-3.5 py-2 text-xs font-medium text-[#111111] transition-colors hover:border-borderStrong hover:bg-subtle"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-black/[0.12] bg-white/75 px-3.5 py-2 text-xs font-medium text-[#1C1C1A] transition-colors hover:border-borderStrong hover:bg-subtle"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${checking ? 'animate-spin text-[#15803D]' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${checking ? 'animate-spin text-[#1E6B38]' : ''}`} />
             {checking ? 'Pinging pools...' : 'Run Health Check'}
           </button>
         }
@@ -131,13 +131,13 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex items-center gap-1 rounded-xl border border-borderSoft bg-canvas p-1">
+        <div className="inline-flex items-center gap-1 rounded-xl border border-black/[0.12] bg-white/45 p-1">
           <button
             onClick={() => setActiveTab('clusters')}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
               activeTab === 'clusters'
-                ? 'bg-[#111111] text-white'
-                : 'text-ink-secondary hover:text-[#111111]'
+                ? 'bg-[#222220] text-white'
+                : 'text-[#2E2C27] hover:text-[#1C1C1A]'
             }`}
           >
             Tenant Databases ({websites.length})
@@ -146,8 +146,8 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
             onClick={() => setActiveTab('backups')}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
               activeTab === 'backups'
-                ? 'bg-[#111111] text-white'
-                : 'text-ink-secondary hover:text-[#111111]'
+                ? 'bg-[#222220] text-white'
+                : 'text-[#2E2C27] hover:text-[#1C1C1A]'
             }`}
           >
             Backup Snapshots & Restore ({backups.length})
@@ -157,12 +157,12 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
         {activeTab === 'clusters' && (
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#444038]" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search DB name..."
-                className="w-48 rounded-xl border border-borderSoft bg-canvas h-9 pl-8 pr-3.5 text-xs text-[#111111] placeholder-ink-muted outline-none focus:border-[#F47A1F]"
+                className="w-48 rounded-xl border border-black/[0.12] bg-white/80 h-9 pl-8 pr-3.5 text-xs text-[#1C1C1A] placeholder-[#555046] outline-none focus:border-[#222220]"
               />
             </div>
             <CustomSelect
@@ -193,7 +193,7 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-borderSoft bg-canvas/70 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                <tr className="border-b border-black/[0.12] bg-white/60 font-mono text-[10px] uppercase tracking-wider text-[#444038]">
                   <th className="px-5 py-3">Database / Website</th>
                   <th className="px-4 py-3">Engine</th>
                   <th className="px-4 py-3">Health</th>
@@ -203,17 +203,17 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
                   <th className="px-5 py-3 text-right">Backup</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-borderSoft">
+              <tbody className="divide-y divide-black/[0.10]">
                 {filtered.map((site) => {
                   const connPct = Math.round((site.dbConnections / site.dbMaxConnections) * 100);
                   const storPct = Math.round((site.dbStorageGb / site.dbQuotaGb) * 100);
                   return (
-                    <tr key={site.id} className="transition-colors hover:bg-[#FFF3E8]/45">
+                    <tr key={site.id} className="transition-colors hover:bg-white/45">
                       <td className="px-5 py-3">
                         <div className="font-mono text-[11px] font-medium text-[#14532D]">
                           {site.dbName}
                         </div>
-                        <div className="text-[11px] text-ink-secondary">{site.name}</div>
+                        <div className="text-[11px] text-[#2E2C27]">{site.name}</div>
                       </td>
                       <td className="px-4 py-3">
                         <Badge variant={site.dbEngine.startsWith('PostgreSQL') ? 'info' : 'neutral'}>
@@ -241,12 +241,12 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
                           />
                           {site.dbHealth}
                         </Badge>
-                        <div className="mt-1 font-mono text-[10px] text-ink-muted">
+                        <div className="mt-1 font-mono text-[10px] text-[#444038]">
                           {site.status === 'inactive' ? 'idle' : `${site.dbLatencyMs}ms ping`}
                         </div>
                       </td>
                       <td className="px-4 py-3 min-w-[140px]">
-                        <div className="mb-1 flex justify-between font-mono text-[10px] text-ink-secondary">
+                        <div className="mb-1 flex justify-between font-mono text-[10px] text-[#2E2C27]">
                           <span>
                             {site.dbConnections}/{site.dbMaxConnections}
                           </span>
@@ -259,7 +259,7 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
                         />
                       </td>
                       <td className="px-4 py-3 min-w-[150px]">
-                        <div className="mb-1 flex justify-between font-mono text-[10px] text-ink-secondary">
+                        <div className="mb-1 flex justify-between font-mono text-[10px] text-[#2E2C27]">
                           <span>
                             {site.dbStorageGb}/{site.dbQuotaGb} GB
                           </span>
@@ -271,14 +271,14 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
                           color={storPct > 85 ? 'error' : storPct > 70 ? 'warn' : 'brand'}
                         />
                       </td>
-                      <td className="px-4 py-3 font-mono text-[11px] text-ink-secondary">
+                      <td className="px-4 py-3 font-mono text-[11px] text-[#2E2C27]">
                         <div>{site.lastBackupAt}</div>
-                        <div className="text-[10px] text-ink-muted">{site.backupCount} snapshots</div>
+                        <div className="text-[10px] text-[#444038]">{site.backupCount} snapshots</div>
                       </td>
                       <td className="px-5 py-3 text-right">
                         <button
                           onClick={() => onCreateBackup(site)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-borderSoft bg-canvas px-2.5 py-1.5 text-[11px] font-medium text-[#111111] transition-colors hover:border-[#F47A1F] hover:bg-[#15803D]/12 hover:text-[#14532D]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-black/[0.12] bg-white/45 px-2.5 py-1.5 text-[11px] font-medium text-[#1C1C1A] transition-colors hover:border-[#F8D55C] hover:bg-[#1E6B38]/12 hover:text-[#14532D]"
                         >
                           <Archive className="h-3 w-3" />
                           Snapshot
@@ -296,7 +296,7 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-borderSoft bg-canvas/70 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                <tr className="border-b border-black/[0.12] bg-white/60 font-mono text-[10px] uppercase tracking-wider text-[#444038]">
                   <th className="px-5 py-3">Snapshot ID</th>
                   <th className="px-4 py-3">Database / Website</th>
                   <th className="px-4 py-3">Type</th>
@@ -306,13 +306,13 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
                   <th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-borderSoft">
+              <tbody className="divide-y divide-black/[0.10]">
                 {backups.map((b) => (
-                  <tr key={b.id} className="transition-colors hover:bg-[#FFF3E8]/45">
+                  <tr key={b.id} className="transition-colors hover:bg-white/45">
                     <td className="px-5 py-3 font-mono text-[11px] text-[#14532D]">{b.id}</td>
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-[#111111]">{b.siteName}</div>
-                      <div className="font-mono text-[10px] text-ink-muted">{b.dbName}</div>
+                      <div className="font-semibold text-[#1C1C1A]">{b.siteName}</div>
+                      <div className="font-mono text-[10px] text-[#444038]">{b.dbName}</div>
                     </td>
                     <td className="px-4 py-3">
                       <Badge
@@ -327,20 +327,20 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
                         {b.type}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-ink-secondary">
+                    <td className="px-4 py-3 font-mono text-[11px] text-[#2E2C27]">
                       {(b.sizeMb / 1024).toFixed(2)} GB
                     </td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-ink-muted">{b.region}</td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-ink-secondary">
+                    <td className="px-4 py-3 font-mono text-[11px] text-[#444038]">{b.region}</td>
+                    <td className="px-4 py-3 font-mono text-[11px] text-[#2E2C27]">
                       <span className="inline-flex items-center gap-1">
-                        <CheckCircle2 className="h-3 w-3 text-[#15803D]" />
+                        <CheckCircle2 className="h-3 w-3 text-[#1E6B38]" />
                         {b.createdAt}
                       </span>
                     </td>
                     <td className="px-5 py-3 text-right">
                       <button
                         onClick={() => setRestoreTarget(b)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#F47A1F]/40 bg-[#FFF3E8] px-2.5 py-1.5 text-[11px] font-medium text-[#B8500B] transition-colors hover:bg-[#FDE4CE]"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#D9B126]/40 bg-[#F8D55C]/30 px-2.5 py-1.5 text-[11px] font-medium text-[#4A3B00] transition-colors hover:bg-[#FDE4CE]"
                       >
                         <RotateCcw className="h-3 w-3" />
                         Restore
@@ -362,31 +362,31 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
         maxWidth="max-w-md"
       >
         <div className="space-y-4">
-          <div className="rounded-xl border border-[#F47A1F]/40 bg-[#FFF3E8] p-3.5 text-xs text-[#9A3412]">
+          <div className="rounded-xl border border-[#D9B126]/40 bg-[#F8D55C]/30 p-3.5 text-xs text-[#9A3412]">
             Restoring snapshot <strong className="font-mono">{restoreTarget?.id}</strong> will create
             a pre-restore safety backup before rolling back{' '}
-            <strong className="font-medium text-[#111111]">{restoreTarget?.siteName}</strong>.
+            <strong className="font-medium text-[#1C1C1A]">{restoreTarget?.siteName}</strong>.
           </div>
-          <div className="space-y-1.5 rounded-xl border border-borderSoft bg-canvas p-3 font-mono text-[11px] text-ink-muted">
+          <div className="space-y-1.5 rounded-xl border border-black/[0.12] bg-white/45 p-3 font-mono text-[11px] text-[#444038]">
             <div className="flex justify-between">
               <span>Database</span>
-              <span className="text-[#111111]">{restoreTarget?.dbName}</span>
+              <span className="text-[#1C1C1A]">{restoreTarget?.dbName}</span>
             </div>
             <div className="flex justify-between">
               <span>Snapshot Size</span>
-              <span className="text-[#111111]">
+              <span className="text-[#1C1C1A]">
                 {restoreTarget ? (restoreTarget.sizeMb / 1024).toFixed(2) : 0} GB
               </span>
             </div>
             <div className="flex justify-between">
               <span>Captured</span>
-              <span className="text-[#111111]">{restoreTarget?.createdAt}</span>
+              <span className="text-[#1C1C1A]">{restoreTarget?.createdAt}</span>
             </div>
           </div>
           <div className="flex justify-end gap-2">
             <button
               onClick={() => setRestoreTarget(null)}
-              className="rounded-xl border border-borderSoft px-3.5 py-2 text-xs text-ink-secondary hover:bg-subtle"
+              className="rounded-xl border border-black/[0.12] px-3.5 py-2 text-xs text-[#2E2C27] hover:bg-subtle"
             >
               Cancel
             </button>
@@ -395,7 +395,7 @@ export const DatabasesView: React.FC<DatabasesViewProps> = ({
                 if (restoreTarget) onRestoreBackup(restoreTarget);
                 setRestoreTarget(null);
               }}
-              className="rounded-xl bg-[#F47A1F] px-4 py-2 text-xs font-medium text-zinc-950 hover:bg-amber-300"
+              className="rounded-xl bg-[#F8D55C] px-4 py-2 text-xs font-medium text-zinc-950 hover:bg-amber-300"
             >
               Start Restore
             </button>

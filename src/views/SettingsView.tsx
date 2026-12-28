@@ -53,7 +53,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         actions={
           <button
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#F47A1F] px-4 py-2 text-xs font-medium text-white transition-all hover:bg-[#DC6A14] shadow-orangeGlow"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#222220] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#33332F]"
           >
             <Save className="h-3.5 w-3.5" />
             {dirty ? 'Save Unsaved Changes' : 'Save Configuration'}
@@ -63,16 +63,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Feature Flags */}
       <Panel className="overflow-hidden">
-        <div className="flex items-center gap-2 border-b border-borderSoft px-5 py-3.5">
-          <Flag className="h-4 w-4 text-[#F47A1F]" />
-          <h2 className="font-display text-sm font-medium text-[#111111]">Common Feature Flags</h2>
+        <div className="flex items-center gap-2 border-b border-black/[0.12] px-5 py-3.5">
+          <Flag className="h-4 w-4 text-[#4A3B00]" />
+          <h2 className="font-display text-sm font-medium text-[#1C1C1A]">Common Feature Flags</h2>
         </div>
-        <div className="grid grid-cols-1 divide-y divide-borderSoft md:grid-cols-2 md:divide-x md:divide-y">
+        <div className="grid grid-cols-1 divide-y divide-black/[0.10] md:grid-cols-2 md:divide-x md:divide-y">
           {flags.map((flag) => (
             <div key={flag.key} className="flex items-start justify-between gap-4 p-5">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-[#111111]">{flag.label}</span>
+                  <span className="text-xs font-medium text-[#1C1C1A]">{flag.label}</span>
                   <Badge
                     variant={
                       flag.scope === 'Beta'
@@ -85,11 +85,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     {flag.scope}
                   </Badge>
                 </div>
-                <p className="mt-1 text-[11px] leading-relaxed text-ink-secondary">
+                <p className="mt-1 text-[11px] leading-relaxed text-[#2E2C27]">
                   {flag.description}
                 </p>
-                <div className="mt-2 font-mono text-[10px] text-ink-muted">
-                  key: <span className="text-[#B8500B]">{flag.key}</span> · rollout{' '}
+                <div className="mt-2 font-mono text-[10px] text-[#444038]">
+                  key: <span className="text-[#4A3B00]">{flag.key}</span> · rollout{' '}
                   {flag.enabled ? `${flag.rolloutPct}%` : '0%'}
                 </div>
               </div>
@@ -109,15 +109,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Deployment + Backup Policies */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Panel className="p-5 space-y-4">
-          <div className="flex items-center gap-2 border-b border-borderSoft pb-3">
-            <Rocket className="h-4 w-4 text-[#F47A1F]" />
-            <h2 className="font-display text-sm font-medium text-[#111111]">Deployment Policies</h2>
+          <div className="flex items-center gap-2 border-b border-black/[0.12] pb-3">
+            <Rocket className="h-4 w-4 text-[#4A3B00]" />
+            <h2 className="font-display text-sm font-medium text-[#1C1C1A]">Deployment Policies</h2>
           </div>
 
           <div>
             <div className="mb-1.5 flex items-center justify-between text-xs">
               <span className="text-[#3F3F46]">Canary Rollout Percentage</span>
-              <span className="font-mono text-[#B8500B]">{canaryPct}% of websites</span>
+              <span className="font-mono text-[#4A3B00]">{canaryPct}% of websites</span>
             </div>
             <input
               type="range"
@@ -129,14 +129,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 setCanaryPct(Number(e.target.value));
                 markDirty();
               }}
-              className="w-full accent-[#F47A1F]"
+              className="w-full accent-[#222220]"
             />
           </div>
 
           <div className="flex items-center justify-between pt-1">
             <div>
               <div className="text-xs font-medium text-[#27272A]">Zero-Downtime Blue/Green</div>
-              <div className="text-[11px] text-ink-muted">Switch traffic only after health probes pass</div>
+              <div className="text-[11px] text-[#444038]">Switch traffic only after health probes pass</div>
             </div>
             <ToggleSwitch
               checked={blueGreen}
@@ -150,7 +150,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="flex items-center justify-between pt-1">
             <div>
               <div className="text-xs font-medium text-[#27272A]">Auto-Rollback on 5xx Spike</div>
-              <div className="text-[11px] text-ink-muted">Revert automatically if error rate exceeds 2%</div>
+              <div className="text-[11px] text-[#444038]">Revert automatically if error rate exceeds 2%</div>
             </div>
             <ToggleSwitch
               checked={autoRollback}
@@ -163,9 +163,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </Panel>
 
         <Panel className="p-5 space-y-4">
-          <div className="flex items-center gap-2 border-b border-borderSoft pb-3">
-            <Archive className="h-4 w-4 text-[#15803D]" />
-            <h2 className="font-display text-sm font-medium text-[#111111]">Backup Policies</h2>
+          <div className="flex items-center gap-2 border-b border-black/[0.12] pb-3">
+            <Archive className="h-4 w-4 text-[#1E6B38]" />
+            <h2 className="font-display text-sm font-medium text-[#1C1C1A]">Backup Policies</h2>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -196,7 +196,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   setRetentionDays(e.target.value);
                   markDirty();
                 }}
-                className="w-full rounded-lg border border-borderSoft bg-canvas px-3 py-2 font-mono text-xs text-[#111111] outline-none"
+                className="w-full rounded-lg border border-black/[0.12] bg-white/75 px-3 py-2 font-mono text-xs text-[#1C1C1A] outline-none"
               />
             </div>
           </div>
@@ -204,7 +204,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="flex items-center justify-between pt-2">
             <div>
               <div className="text-xs font-medium text-[#27272A]">Cross-Region S3 Replication</div>
-              <div className="text-[11px] text-ink-muted">Encrypt and mirror snapshots to secondary region</div>
+              <div className="text-[11px] text-[#444038]">Encrypt and mirror snapshots to secondary region</div>
             </div>
             <ToggleSwitch
               checked={crossRegion}
@@ -219,9 +219,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Shared System Config */}
       <Panel className="p-5">
-        <div className="mb-4 flex items-center gap-2 border-b border-borderSoft pb-3">
-          <Server className="h-4 w-4 text-[#F47A1F]" />
-          <h2 className="font-display text-sm font-medium text-[#111111]">
+        <div className="mb-4 flex items-center gap-2 border-b border-black/[0.12] pb-3">
+          <Server className="h-4 w-4 text-[#4A3B00]" />
+          <h2 className="font-display text-sm font-medium text-[#1C1C1A]">
             Shared System Configuration
           </h2>
         </div>
@@ -236,7 +236,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 setApiBaseUrl(e.target.value);
                 markDirty();
               }}
-              className="w-full rounded-lg border border-borderSoft bg-canvas px-3 py-2 font-mono text-xs text-[#111111] outline-none focus:border-[#F47A1F]"
+              className="w-full rounded-lg border border-black/[0.12] bg-white/75 px-3 py-2 font-mono text-xs text-[#1C1C1A] outline-none focus:border-[#222220]"
             />
           </div>
           <div>
@@ -250,7 +250,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 setDefaultPool(e.target.value);
                 markDirty();
               }}
-              className="w-full rounded-lg border border-borderSoft bg-canvas px-3 py-2 font-mono text-xs text-[#111111] outline-none focus:border-[#F47A1F]"
+              className="w-full rounded-lg border border-black/[0.12] bg-white/75 px-3 py-2 font-mono text-xs text-[#1C1C1A] outline-none focus:border-[#222220]"
             />
           </div>
           <div>
@@ -264,7 +264,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 setAlertEmail(e.target.value);
                 markDirty();
               }}
-              className="w-full rounded-lg border border-borderSoft bg-canvas px-3 py-2 font-mono text-xs text-[#111111] outline-none focus:border-[#F47A1F]"
+              className="w-full rounded-lg border border-black/[0.12] bg-white/75 px-3 py-2 font-mono text-xs text-[#1C1C1A] outline-none focus:border-[#222220]"
             />
           </div>
         </div>

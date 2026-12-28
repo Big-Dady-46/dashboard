@@ -118,7 +118,7 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
         actions={
           <button
             onClick={onOpenAddModal}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#F47A1F] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#DC6A14]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#222220] px-4 py-2 text-xs font-medium text-white rounded-full transition-colors hover:bg-[#33332F]"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Website
@@ -129,17 +129,17 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
       <Panel className="p-3.5">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="relative flex-1 max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#444038]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by website name, domain, or DB..."
-              className="w-full rounded-xl border border-borderSoft bg-canvas h-9 pl-9 pr-3.5 text-xs text-[#111111] placeholder-ink-muted outline-none transition-colors focus:border-[#F47A1F]"
+              className="w-full rounded-xl border border-black/[0.12] bg-white/80 h-9 pl-9 pr-3.5 text-xs text-[#1C1C1A] placeholder-[#555046] outline-none transition-colors focus:border-[#222220]"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1 rounded-xl border border-borderSoft bg-canvas p-1">
+            <div className="inline-flex items-center gap-1 rounded-xl border border-black/[0.12] bg-white/45 p-1">
               {(
                 [
                   { id: 'all', label: `All (${websites.length})` },
@@ -153,8 +153,8 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
                   onClick={() => setStatusFilter(tab.id)}
                   className={`rounded-lg px-3.5 py-1.5 text-[11.5px] font-medium whitespace-nowrap transition-colors ${
                     statusFilter === tab.id
-                      ? 'bg-[#111111] text-white'
-                      : 'text-ink-secondary hover:text-[#111111]'
+                      ? 'bg-[#222220] text-white'
+                      : 'text-[#2E2C27] hover:text-[#1C1C1A]'
                   }`}
                 >
                   {tab.label}
@@ -181,7 +181,7 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-borderSoft bg-canvas font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+              <tr className="border-b border-black/[0.12] bg-white/45 font-mono text-[10px] uppercase tracking-wider text-[#444038]">
                 <th className="whitespace-nowrap px-4 py-3">Website</th>
                 <th className="whitespace-nowrap px-3 py-3">Domain</th>
                 <th className="whitespace-nowrap px-3 py-3">Region / Plan</th>
@@ -191,19 +191,19 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
                 <th className="whitespace-nowrap px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-borderSoft">
+            <tbody className="divide-y divide-black/[0.10]">
               {filtered.map((site) => (
-                <tr key={site.id} className="group transition-colors hover:bg-[#FFF3E8]/45">
+                <tr key={site.id} className="group transition-colors hover:bg-white/45">
                   <td className="px-4 py-3">
                     <button onClick={() => onSelectSite(site)} className="flex items-center gap-2.5 text-left">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-borderSoft bg-canvas text-[#15803D]">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-black/[0.12] bg-white/45 text-[#1E6B38]">
                         <Globe className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 max-w-[165px]">
-                        <div className="truncate font-medium text-[#111111] transition-colors group-hover:text-[#F47A1F]">
+                        <div className="truncate font-medium text-[#1C1C1A] transition-colors group-hover:text-[#4A3B00]">
                           {site.name}
                         </div>
-                        <div className="truncate font-mono text-[10px] text-ink-muted">
+                        <div className="truncate font-mono text-[10px] text-[#444038]">
                           {site.dbName}
                         </div>
                       </div>
@@ -211,24 +211,24 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
                   </td>
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-1.5 whitespace-nowrap">
-                      <span className="max-w-[160px] truncate font-mono text-[11px] text-ink-secondary">
+                      <span className="max-w-[160px] truncate font-mono text-[11px] text-[#2E2C27]">
                         {site.domain}
                       </span>
                       {site.domainVerified ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#15803D]" />
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1E6B38]" />
                       ) : (
                         <Badge variant="warn">Pending</Badge>
                       )}
                     </div>
                   </td>
                   <td className="whitespace-nowrap px-3 py-3">
-                    <div className="font-mono text-[11px] text-ink-secondary">{site.region}</div>
-                    <div className="text-[10px] text-ink-muted">{site.plan}</div>
+                    <div className="font-mono text-[11px] text-[#2E2C27]">{site.region}</div>
+                    <div className="text-[10px] text-[#444038]">{site.plan}</div>
                   </td>
                   <td className="whitespace-nowrap px-3 py-3">
                     <span
                       className={`font-mono text-[11px] ${
-                        site.version === MASTER_VERSION ? 'text-[#15803D]' : 'text-[#F47A1F]'
+                        site.version === MASTER_VERSION ? 'text-[#1E6B38]' : 'text-[#4A3B00]'
                       }`}
                     >
                       {site.version}
@@ -255,21 +255,21 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
                           setDomainTarget(site);
                           setNewDomain(site.domain);
                         }}
-                        className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-subtle hover:text-[#14532D]"
+                        className="rounded-lg p-1.5 text-[#444038] transition-colors hover:bg-subtle hover:text-[#14532D]"
                       >
                         <Link2 className="h-3.5 w-3.5" />
                       </button>
                       <button
                         title="Inspect details"
                         onClick={() => onSelectSite(site)}
-                        className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-subtle hover:text-[#111111]"
+                        className="rounded-lg p-1.5 text-[#444038] transition-colors hover:bg-subtle hover:text-[#1C1C1A]"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                       </button>
                       <button
                         title="Delete website"
                         onClick={() => setDeleteTarget(site)}
-                        className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-red-50 hover:text-red-600"
+                        className="rounded-lg p-1.5 text-[#444038] transition-colors hover:bg-red-50 hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -279,7 +279,7 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-5 py-10 text-center text-xs text-ink-muted">
+                  <td colSpan={7} className="px-5 py-10 text-center text-xs text-[#444038]">
                     No websites match the current filter.
                   </td>
                 </tr>
@@ -287,10 +287,10 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between border-t border-borderSoft px-5 py-3 text-[11px] text-ink-muted">
+        <div className="flex items-center justify-between border-t border-black/[0.12] px-5 py-3 text-[11px] text-[#444038]">
           <span>
-            Showing <strong className="font-mono text-ink-secondary">{filtered.length}</strong> of{' '}
-            <strong className="font-mono text-ink-secondary">{websites.length}</strong> websites
+            Showing <strong className="font-mono text-[#2E2C27]">{filtered.length}</strong> of{' '}
+            <strong className="font-mono text-[#2E2C27]">{websites.length}</strong> websites
           </span>
           <span className="font-mono">Isolated database provisioned per site</span>
         </div>
@@ -304,38 +304,38 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-ink-secondary">Website Name</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#2E2C27]">Website Name</label>
             <input
               required
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
               placeholder="e.g. Nova Chronicle"
-              className="w-full rounded-xl border border-borderSoft bg-canvas px-3 py-2 text-sm text-[#111111] outline-none focus:border-[#F47A1F]"
+              className="w-full rounded-xl border border-black/[0.12] bg-white/75 px-3 py-2 text-sm text-[#1C1C1A] outline-none focus:border-[#222220]"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-ink-secondary">Primary Domain</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#2E2C27]">Primary Domain</label>
             <input
               required
               value={formDomain}
               onChange={(e) => setFormDomain(e.target.value)}
               placeholder="e.g. novachronicle.com"
-              className="w-full rounded-xl border border-borderSoft bg-canvas px-3 py-2 font-mono text-xs text-[#111111] outline-none focus:border-[#F47A1F]"
+              className="w-full rounded-xl border border-black/[0.12] bg-white/75 px-3 py-2 font-mono text-xs text-[#1C1C1A] outline-none focus:border-[#222220]"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-ink-secondary">Owner Admin Email</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#2E2C27]">Owner Admin Email</label>
             <input
               type="email"
               value={formEmail}
               onChange={(e) => setFormEmail(e.target.value)}
               placeholder="owner@novachronicle.com"
-              className="w-full rounded-xl border border-borderSoft bg-canvas px-3 py-2 text-xs text-[#111111] outline-none focus:border-[#F47A1F]"
+              className="w-full rounded-xl border border-black/[0.12] bg-white/75 px-3 py-2 text-xs text-[#1C1C1A] outline-none focus:border-[#222220]"
             />
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-ink-secondary">Region</label>
+              <label className="mb-1.5 block text-xs font-medium text-[#2E2C27]">Region</label>
               <CustomSelect
                 fullWidth
                 value={formRegion}
@@ -349,7 +349,7 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-ink-secondary">Plan Tier</label>
+              <label className="mb-1.5 block text-xs font-medium text-[#2E2C27]">Plan Tier</label>
               <CustomSelect
                 fullWidth
                 value={formPlan}
@@ -362,7 +362,7 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-ink-secondary">DB Engine</label>
+              <label className="mb-1.5 block text-xs font-medium text-[#2E2C27]">DB Engine</label>
               <CustomSelect
                 fullWidth
                 value={formEngine}
@@ -378,13 +378,13 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
             <button
               type="button"
               onClick={onCloseAddModal}
-              className="rounded-xl border border-borderSoft px-3.5 py-2 text-xs font-medium text-ink-secondary hover:bg-subtle"
+              className="rounded-xl border border-black/[0.12] px-3.5 py-2 text-xs font-medium text-[#2E2C27] hover:bg-subtle"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-[#F47A1F] px-4 py-2 text-xs font-medium text-white hover:bg-[#DC6A14]"
+              className="rounded-xl bg-[#222220] px-4 py-2 text-xs font-medium text-white rounded-full hover:bg-[#33332F]"
             >
               Create & Provision DB
             </button>
@@ -400,16 +400,16 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
       >
         <form onSubmit={handleDomainSubmit} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-ink-secondary">Domain Name</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#2E2C27]">Domain Name</label>
             <input
               required
               value={newDomain}
               onChange={(e) => setNewDomain(e.target.value)}
-              className="w-full rounded-xl border border-borderSoft bg-canvas px-3 py-2 font-mono text-xs text-[#111111] outline-none focus:border-[#F47A1F]"
+              className="w-full rounded-xl border border-black/[0.12] bg-white/75 px-3 py-2 font-mono text-xs text-[#1C1C1A] outline-none focus:border-[#222220]"
             />
           </div>
-          <div className="rounded-xl border border-borderSoft bg-canvas p-3 font-mono text-[11px]">
-            <div className="text-ink-muted">Add this CNAME record at your DNS provider:</div>
+          <div className="rounded-xl border border-black/[0.12] bg-white/45 p-3 font-mono text-[11px]">
+            <div className="text-[#444038]">Add this CNAME record at your DNS provider:</div>
             <div className="mt-2 flex items-center justify-between text-[#14532D]">
               <span>CNAME @ → edge.contentflow.io</span>
               <Badge variant="live">TLS Auto</Badge>
@@ -419,13 +419,13 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
             <button
               type="button"
               onClick={() => setDomainTarget(null)}
-              className="rounded-xl border border-borderSoft px-3.5 py-2 text-xs text-ink-secondary hover:bg-subtle"
+              className="rounded-xl border border-black/[0.12] px-3.5 py-2 text-xs text-[#2E2C27] hover:bg-subtle"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-[#F47A1F] px-4 py-2 text-xs font-medium text-white hover:bg-[#DC6A14]"
+              className="rounded-xl bg-[#222220] px-4 py-2 text-xs font-medium text-white rounded-full hover:bg-[#33332F]"
             >
               Verify & Connect Domain
             </button>
@@ -441,9 +441,9 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
         maxWidth="max-w-md"
       >
         <div className="space-y-4">
-          <p className="text-xs leading-relaxed text-ink-secondary">
+          <p className="text-xs leading-relaxed text-[#2E2C27]">
             Are you sure you want to delete{' '}
-            <strong className="text-[#111111]">{deleteTarget?.name}</strong> (
+            <strong className="text-[#1C1C1A]">{deleteTarget?.name}</strong> (
             <span className="font-mono text-[#14532D]">{deleteTarget?.domain}</span>) and schedule
             its isolated database{' '}
             <span className="font-mono text-red-700">{deleteTarget?.dbName}</span> for archival?
@@ -451,7 +451,7 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
           <div className="flex justify-end gap-2">
             <button
               onClick={() => setDeleteTarget(null)}
-              className="rounded-xl border border-borderSoft px-3.5 py-2 text-xs text-ink-secondary hover:bg-subtle"
+              className="rounded-xl border border-black/[0.12] px-3.5 py-2 text-xs text-[#2E2C27] hover:bg-subtle"
             >
               Cancel
             </button>

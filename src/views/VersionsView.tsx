@@ -71,7 +71,7 @@ export const VersionsView: React.FC<VersionsViewProps> = ({
         actions={
           <button
             onClick={onOpenDeployModal}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#F47A1F] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#DC6A14]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#222220] px-4 py-2 text-xs font-medium text-white rounded-full transition-colors hover:bg-[#33332F]"
           >
             <Rocket className="h-3.5 w-3.5" />
             Deploy Release
@@ -79,53 +79,56 @@ export const VersionsView: React.FC<VersionsViewProps> = ({
         }
       />
 
-      <div className="rounded-2xl border border-[#232327] bg-[#111111] p-6 text-white shadow-card">
+      <div className="glass-card-warm rounded-[24px] p-6">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#F47A1F]/40 bg-[#F47A1F]/15 text-[#F47A1F]">
-              <GitBranch className="h-6 w-6" />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#222220] text-[#F8D55C] shadow-sm">
+              <GitBranch className="h-6 w-6" strokeWidth={1.8} />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="font-mono text-lg font-semibold text-white">{MASTER_VERSION}</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
+                <span className="font-mono text-xl font-medium tracking-tight text-[#1C1C1A]">
+                  {MASTER_VERSION}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1E6B38]/20 bg-[#B8DFC0]/80 px-2.5 py-0.5 text-[11px] font-medium text-[#1E6B38]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1E6B38]" />
                   Master Production
                 </span>
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
+                <span className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white/80 px-2.5 py-0.5 font-mono text-[11px] text-[#2E2C27]">
                   <GitCommit className="h-3 w-3" /> a8f3e21
                 </span>
               </div>
-              <p className="mt-1.5 text-xs text-zinc-300">
+              <p className="mt-1.5 text-[12.5px] text-[#2E2C27]">
                 Multi-region edge cache & content webhook v2 · Released 2 hours ago by Hassan Raza
               </p>
             </div>
           </div>
-          <div className="min-w-[230px]">
-            <div className="mb-1.5 flex items-center justify-between text-xs">
-              <span className="text-zinc-300">Fleet Sync Progress</span>
-              <span className="font-mono font-medium text-white">
+          <div className="min-w-[250px] rounded-2xl border border-white/85 bg-white/65 p-4 shadow-sm">
+            <div className="mb-2 flex items-center justify-between text-xs">
+              <span className="font-medium text-[#2E2C27]">Fleet Sync Progress</span>
+              <span className="font-mono font-medium text-[#1C1C1A]">
                 {syncedCount}/{websites.length}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-black/[0.08]">
               <div
-                className="h-2 rounded-full bg-[#F47A1F] transition-all duration-500"
+                className="h-2.5 rounded-full bg-[#222220] transition-all duration-500"
                 style={{ width: `${Math.min(100, (syncedCount / Math.max(1, websites.length)) * 100)}%` }}
               />
             </div>
-            <div className="mt-1.5 text-right font-mono text-[10.5px] text-zinc-400">
-              {websites.length - syncedCount} outdated site(s)
+            <div className="mt-2 flex items-center justify-between font-mono text-[10.5px] text-[#444038]">
+              <span>{Math.round((syncedCount / Math.max(1, websites.length)) * 100)}% synced</span>
+              <span>{websites.length - syncedCount} outdated site(s)</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-5">
         <Panel className="p-5 xl:col-span-2">
           <div className="mb-4 flex items-center gap-2">
-            <History className="h-4 w-4 text-[#15803D]" />
-            <h2 className="font-display text-sm font-medium text-[#111111]">Release History</h2>
+            <History className="h-4 w-4 text-[#1E6B38]" />
+            <h2 className="font-display text-sm font-medium text-[#1C1C1A]">Release History</h2>
           </div>
           <div className="relative space-y-5 before:absolute before:left-[7px] before:top-2 before:h-[calc(100%-16px)] before:w-px before:bg-borderSoft">
             {releases.map((rel) => (
@@ -133,16 +136,16 @@ export const VersionsView: React.FC<VersionsViewProps> = ({
                 <span
                   className={`absolute left-0 top-1.5 h-3.5 w-3.5 rounded-full border-2 border-surface ${
                     rel.channel === 'stable'
-                      ? 'bg-[#15803D]'
+                      ? 'bg-[#1E6B38]'
                       : rel.channel === 'hotfix'
-                      ? 'bg-[#F47A1F]'
+                      ? 'bg-[#F8D55C]'
                       : 'bg-rose-400'
                   }`}
                 />
-                <div className="rounded-xl border border-borderSoft bg-canvas p-3.5">
+                <div className="rounded-xl border border-black/[0.12] bg-white/45 p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-medium text-[#111111]">
+                      <span className="font-mono text-xs font-medium text-[#1C1C1A]">
                         {rel.version}
                       </span>
                       <Badge
@@ -157,18 +160,18 @@ export const VersionsView: React.FC<VersionsViewProps> = ({
                         {rel.channel}
                       </Badge>
                     </div>
-                    <span className="font-mono text-[10px] text-ink-muted">{rel.releasedAt}</span>
+                    <span className="font-mono text-[10px] text-[#444038]">{rel.releasedAt}</span>
                   </div>
-                  <p className="mt-1.5 text-xs font-medium text-[#111111]">{rel.title}</p>
-                  <ul className="mt-2 space-y-1 text-[11px] text-ink-secondary">
+                  <p className="mt-1.5 text-xs font-medium text-[#1C1C1A]">{rel.title}</p>
+                  <ul className="mt-2 space-y-1 text-[11px] text-[#2E2C27]">
                     {rel.notes.map((n, i) => (
                       <li key={i} className="flex items-start gap-1.5">
-                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#15803D]" />
+                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#1E6B38]" />
                         <span>{n}</span>
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-2.5 flex items-center justify-between border-t border-borderSoft pt-2 font-mono text-[10px] text-ink-muted">
+                  <div className="mt-2.5 flex items-center justify-between border-t border-black/[0.12] pt-2 font-mono text-[10px] text-[#444038]">
                     <span>commit {rel.commitHash}</span>
                     <span>{rel.sitesCount} sites on version</span>
                   </div>
@@ -179,24 +182,24 @@ export const VersionsView: React.FC<VersionsViewProps> = ({
         </Panel>
 
         <Panel className="overflow-hidden xl:col-span-3">
-          <div className="flex flex-col gap-3 border-b border-borderSoft px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-b border-black/[0.12] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-display text-sm font-medium text-[#111111]">
+              <h2 className="font-display text-sm font-medium text-[#1C1C1A]">
                 Current Version per Website
               </h2>
-              <p className="text-[11px] text-ink-muted">
+              <p className="text-[11px] text-[#444038]">
                 Push bug-fix updates or rollback individual websites immediately
               </p>
             </div>
-            <div className="inline-flex items-center gap-1 rounded-xl border border-borderSoft bg-canvas p-1">
+            <div className="inline-flex items-center gap-1 rounded-xl border border-black/[0.12] bg-white/45 p-1">
               {(['all', 'outdated', 'synced'] as const).map((t) => (
                 <button
                   key={t}
                   onClick={() => setFilter(t)}
                   className={`rounded-lg px-3.5 py-1.5 text-[11.5px] font-medium whitespace-nowrap capitalize transition-colors ${
                     filter === t
-                      ? 'bg-[#111111] text-white'
-                      : 'text-ink-secondary hover:text-[#111111]'
+                      ? 'bg-[#222220] text-white'
+                      : 'text-[#2E2C27] hover:text-[#1C1C1A]'
                   }`}
                 >
                   {t}
@@ -205,24 +208,24 @@ export const VersionsView: React.FC<VersionsViewProps> = ({
             </div>
           </div>
 
-          <div className="max-h-[540px] overflow-auto">
+          <div className="max-h-[680px] overflow-auto">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 border-b border-borderSoft bg-white">
-                <tr className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+              <thead className="sticky top-0 z-10 border-b border-black/[0.12] bg-[#F7F3EC]/95 backdrop-blur-md">
+                <tr className="font-mono text-[10px] uppercase tracking-wider text-[#444038]">
                   <th className="px-5 py-2.5">Website</th>
                   <th className="px-4 py-2.5">Deployed Version</th>
                   <th className="px-4 py-2.5">Last Deploy</th>
                   <th className="px-5 py-2.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-borderSoft">
+              <tbody className="divide-y divide-black/[0.10]">
                 {filteredSites.map((site) => {
                   const isCurrent = site.version === MASTER_VERSION;
                   return (
-                    <tr key={site.id} className="transition-colors hover:bg-[#FFF3E8]/45">
+                    <tr key={site.id} className="transition-colors hover:bg-white/45">
                       <td className="px-5 py-2.5">
-                        <div className="font-semibold text-[#111111]">{site.name}</div>
-                        <div className="font-mono text-[10px] text-ink-muted">{site.domain}</div>
+                        <div className="font-semibold text-[#1C1C1A]">{site.name}</div>
+                        <div className="font-mono text-[10px] text-[#444038]">{site.domain}</div>
                       </td>
                       <td className="px-4 py-2.5">
                         <Badge variant={isCurrent ? 'live' : 'warn'}>
@@ -230,14 +233,14 @@ export const VersionsView: React.FC<VersionsViewProps> = ({
                           {site.version}
                         </Badge>
                       </td>
-                      <td className="px-4 py-2.5 font-mono text-[11px] text-ink-secondary">
+                      <td className="px-4 py-2.5 font-mono text-[11px] text-[#2E2C27]">
                         {site.lastDeployedAt}
                       </td>
                       <td className="px-5 py-2.5 text-right">
                         {isCurrent ? (
                           <button
                             onClick={() => onDeploySite(site.id, 'v4.11.4')}
-                            className="inline-flex items-center gap-1 rounded-lg border border-borderSoft px-2.5 py-1 text-[11px] text-ink-secondary transition-colors hover:border-[#F47A1F]/50 hover:text-[#B8500B]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-black/[0.12] px-2.5 py-1 text-[11px] text-[#2E2C27] transition-colors hover:border-[#F8D55C]/50 hover:text-[#4A3B00]"
                           >
                             <RotateCcw className="h-3 w-3" />
                             Rollback
@@ -245,7 +248,7 @@ export const VersionsView: React.FC<VersionsViewProps> = ({
                         ) : (
                           <button
                             onClick={() => onDeploySite(site.id, MASTER_VERSION)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#F47A1F]/40 bg-[#FFF3E8] px-2.5 py-1 text-[11px] font-medium text-[#14532D] transition-colors hover:bg-[#FDE4CE]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#D9B126]/40 bg-[#F8D55C]/30 px-2.5 py-1 text-[11px] font-medium text-[#14532D] transition-colors hover:bg-[#FDE4CE]"
                           >
                             <ArrowUpCircle className="h-3 w-3" />
                             Update to {MASTER_VERSION}
@@ -270,18 +273,18 @@ export const VersionsView: React.FC<VersionsViewProps> = ({
         <form onSubmit={handleDeploySubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-ink-secondary">
+              <label className="mb-1.5 block text-xs font-medium text-[#2E2C27]">
                 Release Tag
               </label>
               <input
                 required
                 value={relVersion}
                 onChange={(e) => setRelVersion(e.target.value)}
-                className="w-full rounded-xl border border-borderSoft bg-canvas px-3 py-2 font-mono text-xs text-[#111111] outline-none focus:border-[#F47A1F]"
+                className="w-full rounded-xl border border-black/[0.12] bg-white/75 px-3 py-2 font-mono text-xs text-[#1C1C1A] outline-none focus:border-[#222220]"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-ink-secondary">Channel</label>
+              <label className="mb-1.5 block text-xs font-medium text-[#2E2C27]">Channel</label>
               <CustomSelect
                 fullWidth
                 value={relChannel}
@@ -294,18 +297,18 @@ export const VersionsView: React.FC<VersionsViewProps> = ({
             </div>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-ink-secondary">
+            <label className="mb-1.5 block text-xs font-medium text-[#2E2C27]">
               Release Summary
             </label>
             <input
               required
               value={relTitle}
               onChange={(e) => setRelTitle(e.target.value)}
-              className="w-full rounded-xl border border-borderSoft bg-canvas px-3 py-2 text-xs text-[#111111] outline-none focus:border-[#F47A1F]"
+              className="w-full rounded-xl border border-black/[0.12] bg-white/75 px-3 py-2 text-xs text-[#1C1C1A] outline-none focus:border-[#222220]"
             />
           </div>
-          <div className="rounded-xl border border-borderSoft bg-canvas p-3 text-[11px] text-ink-secondary">
-            Target scope: <strong className="text-[#111111]">{websites.length} websites</strong> ·
+          <div className="rounded-xl border border-black/[0.12] bg-white/45 p-3 text-[11px] text-[#2E2C27]">
+            Target scope: <strong className="text-[#1C1C1A]">{websites.length} websites</strong> ·
             Blue/green rollout with automatic health verification and instant rollback on HTTP 5xx
             spike.
           </div>
@@ -313,13 +316,13 @@ export const VersionsView: React.FC<VersionsViewProps> = ({
             <button
               type="button"
               onClick={onCloseDeployModal}
-              className="rounded-xl border border-borderSoft px-3.5 py-2 text-xs text-ink-secondary hover:bg-subtle"
+              className="rounded-xl border border-black/[0.12] px-3.5 py-2 text-xs text-[#2E2C27] hover:bg-subtle"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-[#F47A1F] px-4 py-2 text-xs font-medium text-white hover:bg-[#DC6A14]"
+              className="rounded-xl bg-[#222220] px-4 py-2 text-xs font-medium text-white rounded-full hover:bg-[#33332F]"
             >
               Start Fleet Deployment
             </button>

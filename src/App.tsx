@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Bell,
   CheckCircle2,
@@ -43,7 +44,7 @@ import {
   INITIAL_WEBSITES,
   MASTER_VERSION,
 } from './data/mockData';
-import { Sidebar } from './components/Sidebar';
+import { TopNav } from './components/TopNav';
 import { CommandPalette } from './components/CommandPalette';
 import { Badge, Drawer, ProgressBar, StatusDot } from './components/UI';
 import { CustomSelect } from './components/CustomSelect';
@@ -72,6 +73,7 @@ export function App() {
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    window.scrollTo({ top: 0 });
     mainRef.current?.scrollTo({ top: 0 });
   }, [active]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -484,131 +486,85 @@ export function App() {
     setFlags((prev) => prev.map((f) => (f.key === key ? { ...f, enabled: !f.enabled } : f)));
   };
 
-  return (
-    <div className="flex h-screen overflow-hidden bg-canvas font-normal text-[#111111]">
-      <Sidebar
-        active={active}
-        onSelect={setActive}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-        mobileOpen={mobileNavOpen}
-        onCloseMobile={() => setMobileNavOpen(false)}
-        badges={badges}
-      />
+  const notifCount = badges.failedMigrations + alerts.filter((a) => !a.resolved).length;
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Top Bar — Crisp White + Black + Orange #F47A1F */}
-        <header className="relative z-20 flex h-16 shrink-0 items-center justify-between border-b border-borderSoft bg-white px-4 sm:px-8">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setMobileNavOpen(true)}
-              className="rounded-xl border border-borderSoft p-2 text-ink-secondary hover:bg-subtle lg:hidden"
-            >
-              <Menu className="h-4 w-4" />
-            </button>
-            <div className="hidden items-center gap-2 text-xs sm:flex">
-              <span className="text-ink-muted">Master ContentFlow</span>
-              <span className="text-borderStrong">/</span>
-              <span className="font-medium text-[#111111]">{sectionLabels[active]}</span>
-            </div>
-            {badges.failedMigrations > 0 || badges.dbIssues > 0 ? (
+  return (
+    <div
+      className="glass-env-bg min-h-screen w-full p-2.5 sm:p-5 lg:p-6"
+      style={{ backgroundImage: "url('/glass-bg.jpg')" }}
+    >
+      {/* Floating Warm Frosted Glass Shell */}
+      <div className="glass-shell relative mx-auto flex min-h-[calc(100vh-20px)] max-w-[1440px] flex-col rounded-[28px] sm:min-h-[calc(100vh-40px)] sm:rounded-[32px]">
+        <TopNav
+          active={active}
+          onSelect={setActive}
+          onOpenPalette={() => setPaletteOpen(true)}
+          onToggleNotif={() => setNotifOpen((v) => !v)}
+          notifCount={notifCount}
+          mobileOpen={mobileNavOpen}
+          onToggleMobile={() => setMobileNavOpen((v) => !v)}
+          badges={badges}
+        />
+
+        {/* Floating Notifications Dropdown */}
+        {notifOpen && (
+          <div className="absolute right-4 top-[68px] z-40 w-80 overflow-hidden rounded-[22px] border border-white/85 bg-[#FAF6F0]/95 shadow-softModal backdrop-blur-2xl animate-slide-up sm:right-6">
+            <div className="flex items-center justify-between border-b border-black/8 px-4 py-3">
+              <span className="text-xs font-medium text-[#1C1C1A]">Notifications</span>
               <button
                 type="button"
-                onClick={() => setActive(badges.failedMigrations > 0 ? 'migrations' : 'databases')}
-                className="hidden items-center gap-1.5 rounded-full border border-[#F47A1F]/40 bg-[#FFF3E8] px-2.5 py-0.5 text-[11px] font-medium text-[#B8500B] transition-colors hover:bg-[#FDE4CE] xl:inline-flex"
+                aria-label="Close notifications"
+                onClick={() => setNotifOpen(false)}
+                className="rounded-full p-1 text-[#444038] hover:bg-black/[0.06] hover:text-[#1C1C1A]"
               >
-                <StatusDot status="warn" pulse />
-                {badges.failedMigrations + badges.dbIssues} Alerts Active
+                <X className="h-3.5 w-3.5" />
               </button>
-            ) : (
-              <div className="hidden items-center gap-1.5 rounded-full border border-[#15803D]/35 bg-[#15803D]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#14532D] xl:inline-flex">
-                <StatusDot status="live" pulse />
-                All Systems Operational
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={() => setPaletteOpen(true)}
-              className="flex items-center gap-2.5 rounded-xl border border-borderSoft bg-canvas px-3 py-1.5 text-xs text-ink-secondary transition-colors hover:border-[#F47A1F] hover:text-[#111111] sm:w-64"
-            >
-              <Search className="h-3.5 w-3.5 text-ink-muted" />
-              <span className="hidden flex-1 text-left sm:inline">Search websites, actions...</span>
-              <kbd className="hidden rounded-md border border-borderSoft bg-white px-1.5 py-0.5 font-mono text-[10px] text-ink-muted sm:inline">
-                ⌘K
-              </kbd>
-            </button>
-
-            <div className="relative">
-              <button
-                onClick={() => setNotifOpen((v) => !v)}
-                className="relative rounded-xl border border-borderSoft bg-canvas p-2 text-ink-secondary transition-colors hover:border-[#111111] hover:text-[#111111]"
-              >
-                <Bell className="h-4 w-4" />
-                {(badges.failedMigrations > 0 || badges.securityAlerts > 0) && (
-                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#F47A1F]" />
-                )}
-              </button>
-              {notifOpen && (
-                <div className="absolute right-0 top-12 z-40 w-80 overflow-hidden rounded-2xl border border-borderSoft bg-white shadow-softModal animate-slide-up">
-                  <div className="flex items-center justify-between border-b border-borderSoft px-4 py-3">
-                    <span className="text-xs font-medium text-[#111111]">Notifications</span>
-                    <button
-                      onClick={() => setNotifOpen(false)}
-                      className="text-ink-muted hover:text-[#111111]"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
+            </div>
+            <div className="divide-y divide-black/8">
+              {badges.failedMigrations > 0 && (
+                <button
+                  onClick={() => {
+                    setActive('migrations');
+                    setNotifOpen(false);
+                  }}
+                  className="flex w-full items-start gap-2.5 px-4 py-3 text-left hover:bg-[#F8D55C]/25"
+                >
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
+                  <div>
+                    <div className="text-xs font-medium text-[#1C1C1A]">
+                      {badges.failedMigrations} migration failures
+                    </div>
+                    <div className="text-[11px] text-[#2E2C27]">
+                      Click to inspect error logs and retry
+                    </div>
                   </div>
-                  <div className="divide-y divide-borderSoft">
-                    {badges.failedMigrations > 0 && (
-                      <button
-                        onClick={() => {
-                          setActive('migrations');
-                          setNotifOpen(false);
-                        }}
-                        className="flex w-full items-start gap-2.5 px-4 py-3 text-left hover:bg-[#FFF3E8]/60"
-                      >
-                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-                        <div>
-                          <div className="text-xs font-medium text-[#111111]">
-                            {badges.failedMigrations} migration failures
-                          </div>
-                          <div className="text-[11px] text-ink-secondary">
-                            Click to inspect error logs and retry
-                          </div>
-                        </div>
-                      </button>
-                    )}
-                    {alerts
-                      .filter((a) => !a.resolved)
-                      .slice(0, 2)
-                      .map((a) => (
-                        <button
-                          key={a.id}
-                          onClick={() => {
-                            setActive('security');
-                            setNotifOpen(false);
-                          }}
-                          className="flex w-full items-start gap-2.5 px-4 py-3 text-left hover:bg-[#FFF3E8]/60"
-                        >
-                          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#F47A1F]" />
-                          <div>
-                            <div className="text-xs font-medium text-[#111111]">{a.title}</div>
-                            <div className="text-[11px] text-ink-muted">{a.timestamp}</div>
-                          </div>
-                        </button>
-                      ))}
-                  </div>
-                </div>
+                </button>
               )}
+              {alerts
+                .filter((a) => !a.resolved)
+                .slice(0, 2)
+                .map((a) => (
+                  <button
+                    key={a.id}
+                    onClick={() => {
+                      setActive('security');
+                      setNotifOpen(false);
+                    }}
+                    className="flex w-full items-start gap-2.5 px-4 py-3 text-left hover:bg-[#F8D55C]/25"
+                  >
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#4A3B00]" />
+                    <div>
+                      <div className="text-xs font-medium text-[#1C1C1A]">{a.title}</div>
+                      <div className="text-[11px] text-[#444038]">{a.timestamp}</div>
+                    </div>
+                  </button>
+                ))}
             </div>
           </div>
-        </header>
+        )}
 
-        <main ref={mainRef} className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-6 sm:px-8">
-          <div className="mx-auto w-full max-w-[1400px]">
+        <main ref={mainRef} className="min-w-0 flex-1 overflow-x-hidden px-4 pb-6 pt-3 sm:px-6 sm:pb-8">
+          <div className="mx-auto w-full">
             {active === 'overview' && (
               <OverviewView
                 websites={websites}
@@ -753,36 +709,36 @@ export function App() {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-borderSoft bg-canvas p-3.5">
+              <div className="rounded-xl border border-black/[0.12] bg-white/65 p-3.5">
                 <div className="text-[11px] font-normal text-ink-muted">Uptime</div>
-                <div className="mt-1 font-display text-xl font-semibold text-[#111111]">
+                <div className="mt-1 font-display text-xl font-semibold text-[#1C1C1A]">
                   {selectedSite.status === 'inactive' ? '—' : `${selectedSite.uptime}%`}
                 </div>
               </div>
-              <div className="rounded-xl border border-borderSoft bg-canvas p-3.5">
+              <div className="rounded-xl border border-black/[0.12] bg-white/65 p-3.5">
                 <div className="text-[11px] font-normal text-ink-muted">Latency</div>
-                <div className="mt-1 font-display text-xl font-semibold text-[#111111]">
+                <div className="mt-1 font-display text-xl font-semibold text-[#1C1C1A]">
                   {selectedSite.status === 'inactive' ? '—' : `${selectedSite.latencyMs}ms`}
                 </div>
               </div>
             </div>
 
-            <div className="space-y-2.5 rounded-2xl border border-borderSoft bg-canvas p-4 text-xs">
-              <div className="flex items-center gap-2 text-xs font-medium text-[#111111]">
-                <Database className="h-4 w-4 text-[#F47A1F]" />
+            <div className="space-y-2.5 rounded-2xl border border-black/[0.12] bg-white/65 p-4 text-xs">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#1C1C1A]">
+                <Database className="h-4 w-4 text-[#222220]" />
                 Isolated Database Instance
               </div>
               <div className="flex justify-between font-mono text-[11px]">
                 <span className="text-ink-muted">Name</span>
-                <span className="text-[#111111]">{selectedSite.dbName}</span>
+                <span className="text-[#1C1C1A]">{selectedSite.dbName}</span>
               </div>
               <div className="flex justify-between font-mono text-[11px]">
                 <span className="text-ink-muted">Engine</span>
-                <span className="text-[#111111]">{selectedSite.dbEngine}</span>
+                <span className="text-[#1C1C1A]">{selectedSite.dbEngine}</span>
               </div>
               <div className="flex justify-between font-mono text-[11px]">
                 <span className="text-ink-muted">Connections</span>
-                <span className="text-[#111111]">
+                <span className="text-[#1C1C1A]">
                   {selectedSite.dbConnections}/{selectedSite.dbMaxConnections}
                 </span>
               </div>
@@ -799,24 +755,24 @@ export function App() {
               />
               <div className="flex justify-between pt-1 font-mono text-[11px]">
                 <span className="text-ink-muted">Storage</span>
-                <span className="text-[#111111]">
+                <span className="text-[#1C1C1A]">
                   {selectedSite.dbStorageGb}/{selectedSite.dbQuotaGb} GB
                 </span>
               </div>
               <ProgressBar value={selectedSite.dbStorageGb} max={selectedSite.dbQuotaGb} color="brand" />
             </div>
 
-            <div className="space-y-2 rounded-2xl border border-borderSoft bg-canvas p-4 text-xs">
+            <div className="space-y-2 rounded-2xl border border-black/[0.12] bg-white/65 p-4 text-xs">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-medium text-[#111111]">
-                  <Globe className="h-4 w-4 text-[#111111]" />
+                <div className="flex items-center gap-2 text-xs font-medium text-[#1C1C1A]">
+                  <Globe className="h-4 w-4 text-[#1C1C1A]" />
                   Tenant Metadata
                 </div>
                 {!editingSite && (
                   <button
                     type="button"
                     onClick={() => openEditSite(selectedSite)}
-                    className="rounded-lg border border-borderSoft bg-white px-2.5 py-1 text-[11px] font-medium text-[#111111] hover:border-[#F47A1F] hover:text-[#F47A1F]"
+                    className="rounded-full border border-black/15 bg-white/80 px-3 py-1 text-[11px] font-medium text-[#1C1C1A] transition-colors hover:bg-[#222220] hover:text-white"
                   >
                     Edit Details
                   </button>
@@ -831,7 +787,7 @@ export function App() {
                       required
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      className="h-9 w-full rounded-xl border border-borderSoft bg-white px-3 text-xs text-[#111111] outline-none focus:border-[#F47A1F]"
+                      className="h-9 w-full rounded-xl border border-black/[0.12] bg-white/85 px-3 text-xs text-[#1C1C1A] outline-none focus:border-[#F47A1F]"
                     />
                   </div>
                   <div>
@@ -841,7 +797,7 @@ export function App() {
                       required
                       value={editOwner}
                       onChange={(e) => setEditOwner(e.target.value)}
-                      className="h-9 w-full rounded-xl border border-borderSoft bg-white px-3 font-mono text-xs text-[#111111] outline-none focus:border-[#F47A1F]"
+                      className="h-9 w-full rounded-xl border border-black/[0.12] bg-white/85 px-3 font-mono text-xs text-[#1C1C1A] outline-none focus:border-[#F47A1F]"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
@@ -877,13 +833,13 @@ export function App() {
                     <button
                       type="button"
                       onClick={() => setEditingSite(false)}
-                      className="rounded-lg border border-borderSoft bg-white px-3 py-1.5 text-[11px] text-ink-secondary hover:bg-subtle"
+                      className="rounded-lg border border-black/[0.12] bg-white/85 px-3 py-1.5 text-[11px] text-ink-secondary hover:bg-subtle"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="rounded-lg bg-[#F47A1F] px-3.5 py-1.5 text-[11px] font-medium text-white hover:bg-[#DC6A14]"
+                      className="rounded-full bg-[#222220] px-3.5 py-1.5 text-[11px] font-medium text-white hover:bg-[#33332F]"
                     >
                       Save Details
                     </button>
@@ -893,19 +849,19 @@ export function App() {
                 <>
                   <div className="flex justify-between text-[11px]">
                     <span className="text-ink-muted">Owner</span>
-                    <span className="font-mono text-[#111111]">{selectedSite.ownerEmail}</span>
+                    <span className="font-mono text-[#1C1C1A]">{selectedSite.ownerEmail}</span>
                   </div>
                   <div className="flex justify-between text-[11px]">
                     <span className="text-ink-muted">Region</span>
-                    <span className="font-mono text-[#111111]">{selectedSite.region}</span>
+                    <span className="font-mono text-[#1C1C1A]">{selectedSite.region}</span>
                   </div>
                   <div className="flex justify-between text-[11px]">
                     <span className="text-ink-muted">Last Deploy</span>
-                    <span className="font-mono text-[#111111]">{selectedSite.lastDeployedAt}</span>
+                    <span className="font-mono text-[#1C1C1A]">{selectedSite.lastDeployedAt}</span>
                   </div>
                   <div className="flex justify-between text-[11px]">
                     <span className="text-ink-muted">Created</span>
-                    <span className="font-mono text-[#111111]">{selectedSite.createdAt}</span>
+                    <span className="font-mono text-[#1C1C1A]">{selectedSite.createdAt}</span>
                   </div>
                 </>
               )}
@@ -914,7 +870,7 @@ export function App() {
             <div className="flex gap-2.5">
               <button
                 onClick={() => handleCreateBackup(selectedSite)}
-                className="flex-1 rounded-xl border border-[#111111] bg-white py-2.5 text-xs font-medium text-[#111111] hover:bg-subtle"
+                className="flex-1 rounded-xl border border-[#222220] bg-white/85 rounded-full py-2.5 text-xs font-medium text-[#1C1C1A] hover:bg-subtle"
               >
                 Create Snapshot
               </button>
@@ -925,7 +881,7 @@ export function App() {
                     prev ? { ...prev, version: MASTER_VERSION, lastDeployedAt: 'Just now' } : null
                   );
                 }}
-                className="flex-1 rounded-xl bg-[#F47A1F] py-2.5 text-xs font-medium text-white hover:bg-[#DC6A14]"
+                className="flex-1 rounded-full bg-[#222220] py-2.5 text-xs font-medium text-white hover:bg-[#33332F]"
               >
                 Sync to {MASTER_VERSION}
               </button>
@@ -934,40 +890,46 @@ export function App() {
         )}
       </Drawer>
 
-      <div className="fixed bottom-4 right-4 z-[70] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className="flex items-start gap-2.5 rounded-2xl border border-borderSoft bg-white p-3.5 shadow-softModal animate-slide-up"
-          >
-            <span className="mt-0.5 shrink-0">
-              {toast.type === 'success' ? (
-                <CheckCircle2 className="h-4 w-4 text-[#15803D]" />
-              ) : toast.type === 'error' ? (
-                <ShieldAlert className="h-4 w-4 text-red-600" />
-              ) : toast.type === 'warning' ? (
-                <Server className="h-4 w-4 text-[#F47A1F]" />
-              ) : (
-                <Info className="h-4 w-4 text-[#111111]" />
-              )}
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="text-xs font-medium text-[#111111]">{toast.title}</div>
-              {toast.description && (
-                <div className="mt-0.5 text-[11px] font-normal text-ink-secondary">
-                  {toast.description}
+      {toasts.length > 0 &&
+        createPortal(
+          <div className="fixed bottom-4 right-4 z-[120] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
+            {toasts.map((toast) => (
+              <div
+                key={toast.id}
+                className="flex items-start gap-2.5 rounded-2xl border border-white/85 bg-[#FAF6F0]/95 p-3.5 shadow-softModal backdrop-blur-2xl animate-slide-up"
+              >
+                <span className="mt-0.5 shrink-0">
+                  {toast.type === 'success' ? (
+                    <CheckCircle2 className="h-4 w-4 text-[#1E6B38]" />
+                  ) : toast.type === 'error' ? (
+                    <ShieldAlert className="h-4 w-4 text-rose-700" />
+                  ) : toast.type === 'warning' ? (
+                    <Server className="h-4 w-4 text-[#D9B126]" />
+                  ) : (
+                    <Info className="h-4 w-4 text-[#222220]" />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-medium text-[#1C1C1A]">{toast.title}</div>
+                  {toast.description && (
+                    <div className="mt-0.5 text-[11px] font-normal text-[#444038]">
+                      {toast.description}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-            <button
-              onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-              className="text-ink-muted hover:text-[#111111]"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        ))}
-      </div>
+                <button
+                  type="button"
+                  aria-label="Dismiss notification"
+                  onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
+                  className="text-[#444038] hover:text-[#1C1C1A]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

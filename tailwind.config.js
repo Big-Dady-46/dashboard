@@ -4,42 +4,51 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#F6F6F7',
-        surface: '#FFFFFF',
-        subtle: '#EFEFF1',
-        borderSoft: '#E4E4E7',
-        borderStrong: '#D4D4D8',
+        obsidian: {
+          DEFAULT: '#222220',
+          soft: '#2B2B28',
+          deep: '#1C1C1A',
+        },
+        gold: {
+          DEFAULT: '#F8D55C',
+          hover: '#F2CA3D',
+          soft: 'rgba(248, 213, 92, 0.25)',
+        },
+        mint: {
+          bg: 'rgba(134, 214, 152, 0.35)',
+          text: '#1E6B38',
+        },
+        taupe: {
+          ink: '#5C5850',
+          muted: '#6E6960',
+        },
+        // Keep compatibility aliases for existing inner module views
+        canvas: 'rgba(255, 250, 242, 0.48)',
+        surface: 'rgba(255, 252, 247, 0.62)',
+        subtle: 'rgba(34, 34, 32, 0.06)',
+        borderSoft: 'rgba(255, 255, 255, 0.58)',
+        borderStrong: 'rgba(34, 34, 32, 0.14)',
         ink: {
-          primary: '#111111',
-          secondary: '#52525B',
-          muted: '#71717A',
-        },
-        brand: {
-          DEFAULT: '#F47A1F',
-          hover: '#DC6A14',
-          soft: '#FFF3E8',
-          border: '#FCD9B8',
-        },
-        jet: {
-          DEFAULT: '#111111',
-          soft: '#1F1F23',
+          primary: '#1C1C1A',
+          secondary: '#5C5850',
+          muted: '#6E6960',
         },
       },
       fontFamily: {
-        display: ['"Montserrat"', 'system-ui', 'sans-serif'],
-        sans: ['"Montserrat"', 'system-ui', 'sans-serif'],
+        display: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
-        card: '0 1px 3px rgba(17, 17, 17, 0.04), 0 6px 20px -8px rgba(17, 17, 17, 0.06)',
-        cardHover: '0 4px 12px rgba(17, 17, 17, 0.06), 0 12px 28px -10px rgba(244, 122, 31, 0.12)',
-        softModal: '0 24px 48px -12px rgba(17, 17, 17, 0.2)',
-        orangeGlow: '0 6px 18px -4px rgba(244, 122, 31, 0.4)',
+        shell: '0 24px 80px -20px rgba(28, 24, 18, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.72)',
+        glassCard: '0 8px 32px -12px rgba(28, 24, 18, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.65)',
+        darkPanel: '0 18px 42px -10px rgba(0, 0, 0, 0.28)',
+        softModal: '0 24px 60px -12px rgba(28, 24, 18, 0.28)',
       },
       animation: {
-        'fade-in': 'fadeIn 0.2s ease-out',
-        'slide-up': 'slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1)',
-        'slide-left': 'slideLeft 0.24s cubic-bezier(0.16, 1, 0.3, 1)',
+        'fade-in': 'fadeIn 0.22s ease-out',
+        'slide-up': 'slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1)',
+        'slide-left': 'slideLeft 0.26s cubic-bezier(0.16, 1, 0.3, 1)',
       },
       keyframes: {
         fadeIn: {

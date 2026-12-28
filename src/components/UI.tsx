@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 export const StatusDot: React.FC<{
@@ -6,17 +7,17 @@ export const StatusDot: React.FC<{
   pulse?: boolean;
 }> = ({ status, pulse = false }) => {
   const colorMap = {
-    live: 'bg-[#15803D]',
-    warn: 'bg-[#F47A1F]',
-    error: 'bg-red-600',
-    info: 'bg-[#111111]',
-    muted: 'bg-zinc-400',
+    live: 'bg-[#1E6B38]',
+    warn: 'bg-[#E5B822]',
+    error: 'bg-rose-600',
+    info: 'bg-[#222220]',
+    muted: 'bg-[#9C968B]',
   };
   return (
     <span className="relative inline-flex h-2 w-2 shrink-0">
       {pulse && status !== 'muted' && (
         <span
-          className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-55 ${colorMap[status]}`}
+          className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-45 ${colorMap[status]}`}
         />
       )}
       <span className={`relative inline-flex h-2 w-2 rounded-full ${colorMap[status]}`} />
@@ -30,12 +31,12 @@ export const Badge: React.FC<{
   className?: string;
 }> = ({ variant = 'neutral', children, className = '' }) => {
   const styles = {
-    live: 'bg-[#15803D]/12 text-[#14532D] border-[#15803D]/35',
-    warn: 'bg-[#FFF3E8] text-[#B8500B] border-[#F47A1F]/40',
-    error: 'bg-red-50 text-red-700 border-red-200',
-    brand: 'bg-[#FFF3E8] text-[#B8500B] border-[#F47A1F]/40',
-    info: 'bg-[#111111] text-white border-[#111111]',
-    neutral: 'bg-zinc-100 text-zinc-700 border-zinc-200',
+    live: 'bg-[#B8DFC0]/70 text-[#1E6B38] border-[#1E6B38]/20',
+    warn: 'bg-[#F8D55C]/65 text-[#4A3B00] border-[#D9B126]/35',
+    error: 'bg-rose-500/15 text-rose-800 border-rose-500/25',
+    brand: 'bg-[#F8D55C] text-[#1C1C1A] border-[#E0BC3C]',
+    info: 'bg-[#222220] text-[#F8F7F4] border-[#222220]',
+    neutral: 'bg-white/85 text-[#1C1C1A] border-black/15',
   };
   return (
     <span
@@ -55,15 +56,15 @@ export const SectionHeader: React.FC<{
   <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
       {eyebrow && (
-        <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#F47A1F]/35 bg-[#FFF3E8] px-3 py-0.5 text-[11px] font-medium text-[#B8500B]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#F47A1F]" />
+        <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/60 border border-white/75 px-3 py-0.5 text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#2E2C27]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#F8D55C]" />
           {eyebrow}
         </div>
       )}
-      <h1 className="font-display text-[26px] font-semibold leading-tight tracking-tight text-[#111111]">
+      <h1 className="font-display text-[28px] font-normal leading-tight tracking-[-0.025em] text-[#1C1C1A]">
         {title}
       </h1>
-      <p className="mt-1 text-[13px] font-normal text-ink-secondary">{subtitle}</p>
+      <p className="mt-1 text-[13px] font-normal text-[#2E2C27]">{subtitle}</p>
     </div>
     {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
   </div>
@@ -73,7 +74,7 @@ export const Panel: React.FC<{
   children: React.ReactNode;
   className?: string;
 }> = ({ children, className = '' }) => (
-  <div className={`soft-card rounded-2xl ${className}`}>{children}</div>
+  <div className={`glass-card rounded-[24px] ${className}`}>{children}</div>
 );
 
 export const StatCard: React.FC<{
@@ -86,29 +87,29 @@ export const StatCard: React.FC<{
   accent?: 'brand' | 'live' | 'warn' | 'error' | 'info';
 }> = ({ label, value, subtext, trend, trendType = 'neutral', icon, accent = 'brand' }) => {
   const accentBg = {
-    brand: 'bg-[#FFF3E8] text-[#F47A1F] border border-[#F47A1F]/30',
-    live: 'bg-[#15803D]/12 text-[#15803D] border border-[#15803D]/30',
-    warn: 'bg-[#FFF3E8] text-[#F47A1F] border border-[#F47A1F]/30',
-    error: 'bg-red-50 text-red-600 border border-red-200',
-    info: 'bg-[#111111] text-white border border-[#111111]',
+    brand: 'bg-[#F8D55C] text-[#1C1C1A]',
+    live: 'bg-[#B8DFC0]/80 text-[#1E6B38]',
+    warn: 'bg-[#F8D55C]/65 text-[#4A3B00]',
+    error: 'bg-rose-500/15 text-rose-700',
+    info: 'bg-[#222220] text-[#F8D55C]',
   };
   const trendColor =
     trendType === 'up'
-      ? 'text-[#14532D] bg-[#15803D]/12 border border-[#15803D]/30'
+      ? 'text-[#1E6B38] bg-[#B8DFC0]/65'
       : trendType === 'down'
-      ? 'text-red-700 bg-red-50 border border-red-200'
-      : 'text-zinc-700 bg-zinc-100 border border-zinc-200';
+      ? 'text-rose-800 bg-rose-500/15'
+      : 'text-[#2E2C27] bg-white/60';
 
   return (
-    <div className="soft-card rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-cardHover">
+    <div className="glass-card rounded-[22px] p-5 transition-all duration-200 hover:bg-white/60">
       <div className="flex items-start justify-between">
-        <span className="text-[12px] font-medium text-ink-secondary">{label}</span>
+        <span className="text-[12.5px] font-medium text-[#2E2C27]">{label}</span>
         <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${accentBg[accent]}`}>
           {icon}
         </span>
       </div>
       <div className="mt-3 flex items-baseline gap-2.5">
-        <span className="font-display font-tabular text-[30px] font-semibold leading-none tracking-tight text-[#111111]">
+        <span className="font-display font-tabular text-[30px] font-normal leading-none tracking-[-0.02em] text-[#1C1C1A]">
           {value}
         </span>
         {trend && (
@@ -117,7 +118,7 @@ export const StatCard: React.FC<{
           </span>
         )}
       </div>
-      <p className="mt-2.5 text-[12px] font-normal text-ink-muted">{subtext}</p>
+      <p className="mt-2.5 text-[11.5px] text-[#444038]">{subtext}</p>
     </div>
   );
 };
@@ -135,13 +136,13 @@ export const ToggleSwitch: React.FC<{
     aria-label={label}
     disabled={disabled}
     onClick={onChange}
-    className={`relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#F47A1F]/30 ${
-      checked ? 'border-[#F47A1F] bg-[#F47A1F]' : 'border-zinc-300 bg-zinc-200'
+    className={`relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#F8D55C]/60 ${
+      checked ? 'border-[#222220] bg-[#222220]' : 'border-black/15 bg-white/60'
     } ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
   >
     <span
-      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
-        checked ? 'translate-x-5' : 'translate-x-1'
+      className={`inline-block h-4 w-4 transform rounded-full shadow-sm transition-transform duration-200 ${
+        checked ? 'translate-x-5 bg-[#F8D55C]' : 'translate-x-1 bg-[#6E6960]'
       }`}
     />
   </button>
@@ -165,35 +166,36 @@ export const Modal: React.FC<{
   }, [open, onClose]);
 
   if (!open) return null;
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px] animate-fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full ${maxWidth} overflow-hidden rounded-2xl border border-borderSoft bg-white shadow-softModal animate-slide-up`}
+        className={`w-full ${maxWidth} rounded-[26px] border border-white/85 bg-[#F7F3EC]/98 shadow-softModal backdrop-blur-2xl animate-slide-up`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-borderSoft px-6 py-4">
+        <div className="flex items-start justify-between rounded-t-[26px] border-b border-black/10 px-6 py-4">
           <div>
-            <h3 className="font-display text-[17px] font-semibold text-[#111111]">{title}</h3>
-            {subtitle && <p className="mt-0.5 text-xs font-normal text-ink-secondary">{subtitle}</p>}
+            <h3 className="font-display text-[17px] font-medium text-[#1C1C1A]">{title}</h3>
+            {subtitle && <p className="mt-0.5 text-xs text-[#444038]">{subtitle}</p>}
           </div>
           <button
             type="button"
             aria-label="Close modal"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-subtle hover:text-[#111111]"
+            className="rounded-full bg-white/80 p-1.5 text-[#2E2C27] transition-colors hover:bg-[#222220] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="max-h-[80vh] overflow-y-auto px-6 py-5">{children}</div>
+        <div className="px-6 py-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
@@ -214,35 +216,36 @@ export const Drawer: React.FC<{
   }, [open, onClose]);
 
   if (!open) return null;
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[2px] animate-fade-in"
+      className="fixed inset-0 z-[100] flex justify-end bg-black/35 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="flex h-full w-full max-w-md flex-col border-l border-borderSoft bg-white shadow-softModal animate-slide-left"
+        className="flex h-full w-full max-w-md flex-col border-l border-white/80 bg-[#F6F1E9]/98 shadow-softModal backdrop-blur-2xl animate-slide-left"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-borderSoft px-6 py-4">
+        <div className="flex items-start justify-between border-b border-black/10 px-6 py-4">
           <div>
-            <h3 className="font-display text-[17px] font-semibold text-[#111111]">{title}</h3>
-            {subtitle && <p className="mt-0.5 font-mono text-xs text-ink-secondary">{subtitle}</p>}
+            <h3 className="font-display text-[17px] font-medium text-[#1C1C1A]">{title}</h3>
+            {subtitle && <p className="mt-0.5 font-mono text-xs text-[#444038]">{subtitle}</p>}
           </div>
           <button
             type="button"
             aria-label="Close panel"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-subtle hover:text-[#111111]"
+            className="rounded-full bg-white/80 p-1.5 text-[#2E2C27] transition-colors hover:bg-[#222220] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-6">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
@@ -254,13 +257,13 @@ export const ProgressBar: React.FC<{
 }> = ({ value, max = 100, color = 'brand', height = 'h-2' }) => {
   const pct = Math.min(100, Math.max(0, (value / max) * 100));
   const fillMap = {
-    brand: 'bg-[#F47A1F]',
-    live: 'bg-[#15803D]',
-    warn: 'bg-[#F47A1F]',
-    error: 'bg-red-600',
+    brand: 'bg-[#222220]',
+    live: 'bg-[#1E6B38]',
+    warn: 'bg-[#F8D55C]',
+    error: 'bg-rose-600',
   };
   return (
-    <div className={`w-full overflow-hidden rounded-full bg-zinc-200 ${height}`}>
+    <div className={`w-full overflow-hidden rounded-full bg-black/[0.08] ${height}`}>
       <div
         className={`${height} rounded-full transition-all duration-500 ${fillMap[color]}`}
         style={{ width: `${pct}%` }}
