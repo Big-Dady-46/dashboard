@@ -195,6 +195,12 @@ export default function AiDashboardV2() {
   const [liveUpdateOn, setLiveUpdateOn] = useState(true);
   const periodRef = useRef<HTMLDivElement>(null);
   const headerMenuRef = useRef<HTMLDivElement>(null);
+  const tabBarRef = useRef<HTMLDivElement>(null);
+  const tabBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [tabThumb, setTabThumb] = useState({ left: 0, width: 96 });
+  const navBarRef = useRef<HTMLElement>(null);
+  const navBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [navThumb, setNavThumb] = useState({ left: 4, width: 96 });
   const currentPeriod = PERIOD_OPTIONS.find((p) => p.id === periodId) ?? PERIOD_OPTIONS[1];
   const currentLang = LANG_OPTIONS.find((l) => l.code === langCode) ?? LANG_OPTIONS[0];
   const currentAccent = ACCENT_OPTIONS.find((a) => a.id === accentId) ?? ACCENT_OPTIONS[0];
@@ -339,6 +345,30 @@ export default function AiDashboardV2() {
   const animReq = useCountUp(reqTargetNum, 820, introKey, !reduceMotion);
   const animErr = useCountUp(periodErrors, 640, introKey, !reduceMotion);
   const animHealthyDbs = useCountUp(stats.healthyDbs, 680, introKey, !reduceMotion);
+
+  useEffect(() => {
+    const updateThumb = () => {
+      const btn = tabBtnRefs.current[overviewTab];
+      if (btn && tabBarRef.current) {
+        setTabThumb({ left: btn.offsetLeft, width: btn.offsetWidth });
+      }
+    };
+    updateThumb();
+    window.addEventListener('resize', updateThumb);
+    return () => window.removeEventListener('resize', updateThumb);
+  }, [overviewTab, totalOpenAlerts, active, introKey]);
+
+  useEffect(() => {
+    const updateNavThumb = () => {
+      const btn = navBtnRefs.current[active];
+      if (btn && navBarRef.current) {
+        setNavThumb({ left: btn.offsetLeft, width: btn.offsetWidth });
+      }
+    };
+    updateNavThumb();
+    window.addEventListener('resize', updateNavThumb);
+    return () => window.removeEventListener('resize', updateNavThumb);
+  }, [active, introKey]);
 
   const activePct = Math.round((stats.activeCount / Math.max(1, stats.total)) * 100);
   const dbPct = Math.round((stats.healthyDbs / Math.max(1, stats.total)) * 100);
@@ -521,23 +551,40 @@ export default function AiDashboardV2() {
             </span>
           </button>
 
-          {/* Center: Clean Floating Pill Nav Cluster (staggered blur-in) */}
+          {/* Center: Original SEPARATE White Floating Pills + Sliding Dark #181818 Thumb */}
           <nav
+            ref={navBarRef}
             aria-label="Primary navigation"
-            className="order-3 flex w-full min-w-0 items-center gap-1 overflow-x-auto pb-1 lg:order-2 lg:w-auto lg:justify-center lg:pb-0 xl:gap-1.5"
+            className="order-3 relative flex w-full min-w-0 items-center gap-1 overflow-x-auto pb-1 lg:order-2 lg:w-auto lg:justify-center lg:overflow-visible lg:pb-0 xl:gap-1.5"
           >
+            {/* Sliding Dark Pill Thumb (z-10: BELOW z-20 buttons) */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-1 top-0 z-10 rounded-full bg-[#181818] shadow-[0_6px_16px_-8px_rgba(24,24,24,0.55)] lg:bottom-0"
+              style={{
+                left: 0,
+                transform: `translateX(${navThumb.left}px)`,
+                width: `${navThumb.width}px`,
+                transition: reduceMotion
+                  ? 'none'
+                  : 'transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), width 0.44s cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+            />
             {NAV_PILLS.map((item, navIdx) => {
               const isAct = active === item.id;
               return (
                 <button
                   key={item.id}
+                  ref={(el) => {
+                    navBtnRefs.current[item.id] = el;
+                  }}
                   type="button"
                   onClick={() => navigate(item.id)}
-                  style={{ animationDelay: `${160 + navIdx * 45}ms` }}
-                  className={`ai-rv inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-medium transition-all xl:gap-1.5 xl:px-3 xl:py-2 xl:text-[12px] ${
+                  style={{ animationDelay: `${160 + navIdx * 40}ms` }}
+                  className={`ai-rv group relative z-20 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-300 xl:gap-1.5 xl:px-3 xl:py-2 xl:text-[12px] ${
                     isAct
-                      ? 'bg-[#181818] text-white shadow-[0_6px_16px_-8px_rgba(24,24,24,0.5)]'
-                      : 'bg-white text-[#4B4D54] hover:bg-[#ECECEE] hover:text-[#181818]'
+                      ? 'bg-transparent text-white'
+                      : 'bg-white text-[#4B4D54] shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:bg-[#ECECEE] hover:text-[#181818]'
                   }`}
                 >
                   <span className={isAct ? 'text-white' : 'text-[#7A7D85]'}>{item.icon}</span>
@@ -883,78 +930,92 @@ export default function AiDashboardV2() {
               </div>
             </div>
 
-            {/* UPPER HERO SECTION — Folder-Tab Fused Directly to Content Card */}
-            {overviewTab !== 'overview' && (
-              <div className="mb-[-20px] flex flex-wrap items-end justify-between gap-2">
-                <div className="flex flex-wrap items-end gap-2">
-                  {(
-                    [
-                      { id: 'overview', label: 'Overview' },
-                      { id: 'traffic', label: 'Traffic' },
-                      { id: 'alerts', label: `Alerts (${totalOpenAlerts})` },
-                      { id: 'reports', label: 'Reports' },
-                    ] as const
-                  ).map((t) => {
-                    const isSel = overviewTab === t.id;
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => setOverviewTab(t.id)}
-                        className={`whitespace-nowrap px-4 text-[13px] font-medium transition-colors ${
-                          isSel
-                            ? 'relative z-20 -mb-[2px] rounded-t-[20px] bg-white pb-[18px] pt-3 text-[#181818]'
-                            : 'mb-2 rounded-full bg-[#EAEAEB] px-4 py-2 text-[#5E6068] hover:bg-[#E0E0E2] hover:text-[#181818]'
-                        }`}
-                      >
-                        {t.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="mb-2.5 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#3F4146]">
-                  <Radio className={`h-3.5 w-3.5 ${liveUpdateOn ? 'text-[#EA632C]' : 'text-[#9CA3AF]'}`} />
-                  <span>{liveUpdateOn ? 'Live Update' : 'Paused'}</span>
-                </div>
+            {/* WELDED TAB GROUP (ZERO gap — no space-y-5 between tab bar and white card!) */}
+            <div className="!mt-4">
+            {/* PIXEL-EXACT FUSED FOLDER-TAB BAR — white folder tab slides smoothly over soft gray pills */}
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div ref={tabBarRef} className="relative flex flex-wrap items-end gap-2">
+                {/* Sliding White Folder Tab (z-10: ABOVE inactive gray pills, BELOW transparent text labels) */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-[-1px] top-0 z-10 rounded-t-[20px] bg-white will-change-[transform,width]"
+                  style={{
+                    left: 0,
+                    transform: `translateX(${tabThumb.left}px)`,
+                    width: `${tabThumb.width}px`,
+                    transition: reduceMotion
+                      ? 'none'
+                      : 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), width 0.36s cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
+                >
+                  {/* Concave bottom-left corner scoop (hidden on first tab so left edge stays flush!) */}
+                  {overviewTab !== 'overview' && (
+                    <span
+                      className="pointer-events-none absolute bottom-[1px] -left-[14px] h-[14px] w-[14px]"
+                      style={{
+                        background: 'radial-gradient(circle at 0 0, transparent 14px, #FFFFFF 14.5px)',
+                      }}
+                    />
+                  )}
+                  {/* Concave bottom-right corner scoop */}
+                  <span
+                    className="pointer-events-none absolute bottom-[1px] -right-[14px] h-[14px] w-[14px]"
+                    style={{
+                      background: 'radial-gradient(circle at 100% 0, transparent 14px, #FFFFFF 14.5px)',
+                    }}
+                  />
+                </span>
+                {(
+                  [
+                    { id: 'overview', label: 'Overview' },
+                    { id: 'traffic', label: 'Traffic' },
+                    { id: 'alerts', label: `Alerts (${totalOpenAlerts})` },
+                    { id: 'reports', label: 'Reports' },
+                  ] as const
+                ).map((t) => {
+                  const isSel = overviewTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      ref={(el) => {
+                        tabBtnRefs.current[t.id] = el;
+                      }}
+                      type="button"
+                      onClick={() => setOverviewTab(t.id)}
+                      className={`group relative whitespace-nowrap bg-transparent px-5 pb-[14px] pt-3 text-[13px] font-medium transition-colors duration-300 ${
+                        isSel ? 'text-[#181818]' : 'text-[#5E6068] hover:text-[#181818]'
+                      }`}
+                    >
+                      {/* Soft gray rounded pill sits BEHIND the sliding white thumb (z-0) */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-[8px] top-[4px] z-0 rounded-full bg-[#EAEAEB] transition-colors group-hover:bg-[#E0E0E3]"
+                      />
+                      {/* Text label stays crisp ON TOP (z-20) */}
+                      <span className="relative z-20">{t.label}</span>
+                    </button>
+                  );
+                })}
               </div>
-            )}
+              <button
+                type="button"
+                aria-pressed={liveUpdateOn}
+                onClick={() => {
+                  setLiveUpdateOn((v) => !v);
+                  notify(liveUpdateOn ? 'Live updates paused' : 'Live updates resumed');
+                }}
+                className="mb-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium text-[#3F4146] transition-colors hover:bg-white"
+              >
+                <Radio className={`h-3.5 w-3.5 ${liveUpdateOn ? 'text-[#EA632C]' : 'text-[#9CA3AF]'}`} />
+                <span>{liveUpdateOn ? 'Live Update' : 'Paused'}</span>
+              </button>
+            </div>
 
             {overviewTab === 'overview' && (
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-              {/* LEFT: Fused Folder-Tab Bar + Total Websites Hero Card */}
+            <div key="tab-overview" className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+              {/* LEFT: Total Websites Hero Card (fused top-left to active Overview tab) */}
               <div className="flex flex-col xl:col-span-5">
-                {/* Tab Bar Row */}
-                <div className="flex flex-wrap items-end justify-between gap-2">
-                  <div className="flex items-end gap-2">
-                    {(
-                      [
-                        { id: 'overview', label: 'Overview' },
-                        { id: 'traffic', label: 'Traffic' },
-                        { id: 'alerts', label: `Alerts (${totalOpenAlerts})` },
-                        { id: 'reports', label: 'Reports' },
-                      ] as const
-                    ).map((t) => {
-                      const isSel = overviewTab === t.id;
-                      return (
-                        <button
-                          key={t.id}
-                          type="button"
-                          onClick={() => setOverviewTab(t.id)}
-                          className={`whitespace-nowrap px-4 text-[13px] font-medium transition-colors ${
-                            isSel && t.id === 'overview'
-                              ? 'relative z-20 -mb-[2px] rounded-t-[20px] bg-white pb-[18px] pt-3 text-[#181818]'
-                              : 'mb-2 rounded-full bg-[#EAEAEB] px-4 py-2 text-[#5E6068] hover:bg-[#E0E0E2] hover:text-[#181818]'
-                          }`}
-                        >
-                          {t.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Fused Hero Card (Overview mode) */}
-                  <div className="relative flex flex-1 flex-col justify-between overflow-hidden rounded-b-[26px] rounded-tr-[26px] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+                  <div className="ai-card-in relative flex flex-1 flex-col justify-between overflow-hidden rounded-b-[26px] rounded-tr-[26px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.024)]">
                     {/* Staircase pixel-dot matrix bottom-right (exact AI Dashboard v2 motif) */}
                     <div className="pointer-events-none absolute bottom-[84px] right-6 hidden items-end gap-1.5 sm:flex">
                       {[1, 2, 3, 4, 5, 6].map((h, col) => (
@@ -1046,22 +1107,8 @@ export default function AiDashboardV2() {
                   </div>
               </div>
 
-              {/* RIGHT: Live Update Header + 2x2 Metric Grid (exact AI Dashboard v2 upper right) */}
+              {/* RIGHT: 2x2 Metric Grid (exact AI Dashboard v2 upper right) */}
               <div className="flex flex-col xl:col-span-7">
-                <div className="mb-3 flex items-center justify-end px-1 pt-2.5">
-                  <button
-                    type="button"
-                    aria-pressed={liveUpdateOn}
-                    onClick={() => {
-                      setLiveUpdateOn((v) => !v);
-                      notify(liveUpdateOn ? 'Live updates paused' : 'Live updates resumed');
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium text-[#3F4146] transition-colors hover:bg-white"
-                  >
-                    <Radio className={`h-3.5 w-3.5 ${liveUpdateOn ? 'text-[#EA632C]' : 'text-[#9CA3AF]'}`} />
-                    <span>{liveUpdateOn ? 'Live Update' : 'Paused'}</span>
-                  </button>
-                </div>
 
                   <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
                     {/* Card 1: Total Requests — exact clean codexrui proportion */}
@@ -1532,6 +1579,7 @@ export default function AiDashboardV2() {
                 </div>
               </div>
             )}
+            </div>
 
             {overviewTab === 'overview' && (
               <div className="space-y-4">
@@ -2902,8 +2950,8 @@ export default function AiDashboardV2() {
 
       {/* ADD WEBSITE MODAL */}
       {addOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" onClick={() => setAddOpen(false)}>
-          <div className="w-full max-w-md rounded-[24px] border border-[#ECECEE] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]" onClick={() => setAddOpen(false)}>
+          <div className="ai-pop-in w-full max-w-md rounded-[24px] border border-[#ECECEE] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-[#181818]">Provision New Website</h2>
               <button type="button" onClick={() => setAddOpen(false)} className="rounded-full p-1 hover:bg-[#F5F5F7]">
@@ -2952,8 +3000,8 @@ export default function AiDashboardV2() {
 
       {/* EDIT WEBSITE MODAL */}
       {editSite && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" onClick={() => setEditSite(null)}>
-          <div className="w-full max-w-md rounded-[24px] border border-[#ECECEE] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]" onClick={() => setEditSite(null)}>
+          <div className="ai-pop-in w-full max-w-md rounded-[24px] border border-[#ECECEE] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-[#181818]">Edit Website Details</h2>
               <button type="button" onClick={() => setEditSite(null)} className="rounded-full p-1 hover:bg-[#F5F5F7]">

@@ -224,13 +224,11 @@
 @keyframes aiRiseBlur {
   from {
     opacity: 0;
-    transform: translateY(12px);
-    filter: blur(6px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
@@ -352,8 +350,7 @@
 }
 
 .ai-rv {
-  will-change: transform, opacity, filter;
-  animation: aiRiseBlur 0.7s var(--ai-ease) both;
+  animation: aiRiseBlur 0.48s var(--ai-ease) both;
 }
 
 .ai-word-in {
