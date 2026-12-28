@@ -70,7 +70,7 @@ export function CustomSelect<T extends string = string>({
       </button>
 
       {open && (
-        <div className="absolute right-0 top-[calc(100%+6px)] z-50 min-w-full overflow-hidden rounded-2xl border border-white/85 bg-[#FAF6F0]/98 p-1.5 shadow-softModal backdrop-blur-2xl animate-slide-up">
+        <div className="absolute right-0 top-[calc(100%+6px)] z-50 min-w-full overflow-hidden rounded-2xl border border-black/10 bg-[#FAF6F0] p-1.5 shadow-softModal animate-slide-up">
           <div className="max-h-60 overflow-y-auto">
             {options.map((opt) => {
               const isSelected = opt.value === value;

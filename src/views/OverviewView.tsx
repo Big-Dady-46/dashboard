@@ -958,14 +958,21 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       fontSize: '11.5px',
                     }}
                   />
-                  <Bar dataKey="synced" stackId="a" fill="#222220" radius={[8, 8, 8, 8]} />
+                  <Bar
+                    dataKey="synced"
+                    stackId="a"
+                    fill="#222220"
+                    radius={[8, 8, 8, 8]}
+                    isAnimationActive={false}
+                  />
                   <Bar
                     dataKey="pending"
                     stackId="a"
                     fill="#F8D55C"
                     radius={[8, 8, 8, 8]}
-                    stroke="rgba(245,238,224,0.85)"
+                    stroke="#F4EFE5"
                     strokeWidth={3}
+                    isAnimationActive={false}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -984,8 +991,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </span>
             </div>
 
-            <div className="my-3 flex items-center gap-4">
-              <div className="relative h-[126px] w-[126px] shrink-0">
+            <div className="my-2 flex flex-col items-center gap-3">
+              <div className="relative h-[108px] w-[108px] shrink-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
@@ -993,10 +1000,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       dataKey="value"
                       cx="50%"
                       cy="50%"
-                      innerRadius={38}
-                      outerRadius={56}
+                      innerRadius={32}
+                      outerRadius={48}
                       stroke="none"
                       paddingAngle={2}
+                      isAnimationActive={false}
                     >
                       {engineAttribution.map((e, i) => (
                         <Cell key={i} fill={e.color} />
@@ -1008,24 +1016,24 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <span className="font-display text-[17px] font-normal leading-none text-[#1C1C1A]">
                     {stats.total}
                   </span>
-                  <span className="mt-0.5 text-[9.5px] text-[#3A3730]">4 layers</span>
+                  <span className="mt-0.5 text-[9.5px] text-[#3A3730]">4 regions</span>
                 </div>
               </div>
 
-              <div className="min-w-0 flex-1 space-y-2.5">
+              <div className="w-full space-y-2">
                 {engineAttribution.map((item) => (
                   <div key={item.name}>
-                    <div className="mb-1 flex items-center justify-between gap-2 text-[10.5px]">
-                      <span className="flex items-center gap-1.5 truncate text-[#1C1C1A]">
+                    <div className="mb-1 flex items-center justify-between gap-2 text-[11px]">
+                      <span className="flex items-center gap-1.5 whitespace-nowrap font-mono text-[#1C1C1A]">
                         <span
                           className="h-2 w-2 shrink-0 rounded-full"
                           style={{ backgroundColor: item.color }}
                         />
-                        <span className="truncate">{item.name}</span>
+                        {item.name}
                       </span>
                       <span className="shrink-0 font-mono text-[#35322D]">{item.display}</span>
                     </div>
-                    <div className="h-1 w-full overflow-hidden rounded-full bg-black/[0.07]">
+                    <div className="h-1 w-full overflow-hidden rounded-full bg-black/[0.08]">
                       <div
                         className="h-1 rounded-full"
                         style={{ width: `${item.pct}%`, backgroundColor: item.color }}

@@ -16,7 +16,7 @@ export const RootSwitcher: React.FC = () => {
         <button
           type="button"
           onClick={() => setChoice('choose')}
-          className="fixed bottom-4 left-4 z-[90] inline-flex items-center gap-1.5 rounded-full border border-[#D4D4D8] bg-white/95 px-3.5 py-2 text-xs font-medium text-[#111111] shadow-lg backdrop-blur-md transition-all hover:bg-[#111111] hover:text-white"
+          className="fixed bottom-4 left-1/2 z-[90] inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-4 py-2 text-xs font-medium text-[#111111] shadow-lg transition-all hover:bg-[#111111] hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Switch Dashboard
@@ -32,7 +32,7 @@ export const RootSwitcher: React.FC = () => {
         <button
           type="button"
           onClick={() => setChoice('choose')}
-          className="fixed bottom-4 left-4 z-[90] inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-[#FAF6F0]/95 px-3.5 py-2 text-xs font-medium text-[#1C1C1A] shadow-lg backdrop-blur-md transition-all hover:bg-[#222220] hover:text-white"
+          className="fixed bottom-4 left-1/2 z-[90] inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/85 bg-[#FAF6F0] px-4 py-2 text-xs font-medium text-[#1C1C1A] shadow-lg transition-all hover:bg-[#222220] hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Switch Dashboard

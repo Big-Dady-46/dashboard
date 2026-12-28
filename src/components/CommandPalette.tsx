@@ -90,7 +90,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
-        className="w-full max-w-xl overflow-hidden rounded-[26px] border border-white/80 bg-[#FAF6F0]/95 shadow-softModal backdrop-blur-2xl animate-slide-up"
+        className="w-full max-w-xl overflow-hidden rounded-[26px] border border-white/90 bg-[#FAF6F0] shadow-softModal animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-black/10 px-5 py-4">

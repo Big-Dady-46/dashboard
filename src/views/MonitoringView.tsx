@@ -191,15 +191,23 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                   fontFamily="JetBrains Mono"
                 />
                 <Tooltip
+                  cursor={{ fill: 'rgba(34,34,32,0.05)' }}
                   contentStyle={{
-                    backgroundColor: '#0E1119',
-                    borderColor: '#2A3145',
-                    borderRadius: '8px',
+                    backgroundColor: '#FAF6F0',
+                    borderColor: 'rgba(34,34,32,0.14)',
+                    borderRadius: '12px',
                     fontSize: '11px',
                     fontFamily: 'JetBrains Mono',
+                    color: '#1C1C1A',
                   }}
                 />
-                <Bar dataKey="latency" name="Latency (ms)" fill="#F8D55C" radius={[4, 4, 0, 0]} />
+                <Bar
+                  dataKey="latency"
+                  name="Latency (ms)"
+                  fill="#222220"
+                  radius={[6, 6, 0, 0]}
+                  isAnimationActive={false}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>

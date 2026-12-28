@@ -508,7 +508,7 @@ export function App() {
 
         {/* Floating Notifications Dropdown */}
         {notifOpen && (
-          <div className="absolute right-4 top-[68px] z-40 w-80 overflow-hidden rounded-[22px] border border-white/85 bg-[#FAF6F0]/95 shadow-softModal backdrop-blur-2xl animate-slide-up sm:right-6">
+          <div className="absolute right-4 top-[68px] z-40 w-80 overflow-hidden rounded-[22px] border border-black/10 bg-[#FAF6F0] shadow-softModal animate-slide-up sm:right-6">
             <div className="flex items-center justify-between border-b border-black/8 px-4 py-3">
               <span className="text-xs font-medium text-[#1C1C1A]">Notifications</span>
               <button
@@ -896,7 +896,7 @@ export function App() {
             {toasts.map((toast) => (
               <div
                 key={toast.id}
-                className="flex items-start gap-2.5 rounded-2xl border border-white/85 bg-[#FAF6F0]/95 p-3.5 shadow-softModal backdrop-blur-2xl animate-slide-up"
+                className="flex items-start gap-2.5 rounded-2xl border border-black/10 bg-[#FAF6F0] p-3.5 shadow-softModal animate-slide-up"
               >
                 <span className="mt-0.5 shrink-0">
                   {toast.type === 'success' ? (

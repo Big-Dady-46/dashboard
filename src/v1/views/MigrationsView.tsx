@@ -199,12 +199,12 @@ export const MigrationsView: React.FC<MigrationsViewProps> = ({
 
               {/* Recessed SQL Preview */}
               <div className="mt-5 overflow-hidden rounded-xl border border-[#222226] bg-[#111111] text-zinc-100">
-                <div className="flex items-center justify-between border-b border-borderSoft px-3.5 py-2">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-ink-secondary">
+                <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.04] px-3.5 py-2">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-200">
                     <Code2 className="h-3.5 w-3.5 text-[#F47A1F]" />
                     SQL Preview
                   </span>
-                  <span className="font-mono text-[10px] text-ink-muted">transactional batch</span>
+                  <span className="font-mono text-[10px] text-zinc-400">transactional batch</span>
                 </div>
                 <pre className="overflow-x-auto p-3.5 font-mono text-[11px] leading-relaxed text-zinc-100">
                   {activeMigration.sqlPreview}

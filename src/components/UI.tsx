@@ -175,7 +175,7 @@ export const Modal: React.FC<{
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full ${maxWidth} rounded-[26px] border border-white/85 bg-[#F7F3EC]/98 shadow-softModal backdrop-blur-2xl animate-slide-up`}
+        className={`w-full ${maxWidth} rounded-[26px] border border-white/90 bg-[#F7F3EC] shadow-softModal animate-slide-up`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between rounded-t-[26px] border-b border-black/10 px-6 py-4">
@@ -225,7 +225,7 @@ export const Drawer: React.FC<{
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="flex h-full w-full max-w-md flex-col border-l border-white/80 bg-[#F6F1E9]/98 shadow-softModal backdrop-blur-2xl animate-slide-left"
+        className="flex h-full w-full max-w-md flex-col border-l border-white/80 bg-[#F6F1E9] shadow-softModal animate-slide-left"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between border-b border-black/10 px-6 py-4">
