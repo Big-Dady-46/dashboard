@@ -7,6 +7,7 @@
   body,
   #root {
     min-height: 100%;
+    background-color: #f5f5f7;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     color: #1c1c1a;
   }
@@ -119,5 +120,158 @@
       rgba(34, 34, 32, 0.065) 10px
     );
     border: 1px solid rgba(34, 34, 32, 0.14);
+  }
+
+  /* ---- AI Dashboard v2 Signature Motion System ---- */
+  @keyframes aiFadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.992);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes aiPopIn {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes aiPulseHalo {
+    0% {
+      transform: scale(0.95);
+      opacity: 0.7;
+    }
+    70% {
+      transform: scale(1.65);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1.65);
+      opacity: 0;
+    }
+  }
+
+  @keyframes aiBarRise {
+    from {
+      transform: scaleY(0.15);
+      opacity: 0.4;
+    }
+    to {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+
+  .ai-fade-up {
+    animation: aiFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ai-fade-up-delay-1 {
+    animation: aiFadeUp 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+  }
+
+  .ai-fade-up-delay-2 {
+    animation: aiFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  }
+
+  .ai-pop-in {
+    animation: aiPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ai-pulse-halo {
+    animation: aiPulseHalo 2.1s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .ai-bar-rise {
+    transform-origin: bottom;
+    animation: aiBarRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Reduce motion mode toggled from Settings gear */
+  .ai-reduce-motion *,
+  .ai-reduce-motion *::before,
+  .ai-reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Dynamic live accent color across ALL AI Dashboard v2 elements */
+  .ai-v2-root .bg-\[\#EA632C\] {
+    background-color: var(--ai-accent, #ea632c) !important;
+  }
+  .ai-v2-root .text-\[\#EA632C\],
+  .ai-v2-root .text-\[\#F27441\],
+  .ai-v2-root .hover\:text-\[\#EA632C\]:hover {
+    color: var(--ai-accent, #ea632c) !important;
+  }
+  .ai-v2-root .hover\:bg-\[\#EA632C\]:hover {
+    background-color: var(--ai-accent, #ea632c) !important;
+  }
+  .ai-v2-root .bg-\[\#FFF1EB\],
+  .ai-v2-root .bg-\[\#FFF3EC\],
+  .ai-v2-root .hover\:bg-\[\#FFF3EC\]:hover {
+    background-color: var(--ai-accent-soft, #fff3ec) !important;
+  }
+  .ai-v2-root .focus\:border-\[\#EA632C\]:focus {
+    border-color: var(--ai-accent, #ea632c) !important;
+  }
+
+  /* Clean dark theme mode for AI Dashboard v2 */
+  .ai-dark {
+    background-color: #0e0e10 !important;
+    color: #f4f4f5 !important;
+  }
+  .ai-dark .bg-white {
+    background-color: #18181b !important;
+    color: #f4f4f5;
+  }
+  .ai-dark .bg-\[\#F5F5F7\],
+  .ai-dark .bg-\[\#F4F4F6\],
+  .ai-dark .bg-\[\#F7F7F9\],
+  .ai-dark .bg-\[\#F8F8FA\],
+  .ai-dark .bg-\[\#EAEAEB\],
+  .ai-dark .bg-\[\#FAFAFB\],
+  .ai-dark .bg-\[\#F2F2F4\],
+  .ai-dark .bg-\[\#F2F2F3\] {
+    background-color: #232327 !important;
+  }
+  .ai-dark .hover\:bg-\[\#FAFAFB\]:hover,
+  .ai-dark .hover\:bg-\[\#F5F5F7\]:hover,
+  .ai-dark .hover\:bg-\[\#EFEFF1\]:hover,
+  .ai-dark .hover\:bg-\[\#ECECEE\]:hover {
+    background-color: #2a2a30 !important;
+  }
+  .ai-dark .text-\[\#181818\],
+  .ai-dark .text-\[\#3F4146\],
+  .ai-dark .text-\[\#4B4D54\] {
+    color: #f4f4f5 !important;
+  }
+  .ai-dark .text-\[\#7A7D85\],
+  .ai-dark .text-\[\#5E6068\],
+  .ai-dark .text-\[\#8E9299\] {
+    color: #a1a1aa !important;
+  }
+  .ai-dark .border-\[\#ECECEE\],
+  .ai-dark .border-\[\#EFEFF1\],
+  .ai-dark .border-\[\#EAEAEF\],
+  .ai-dark .divide-\[\#F0F0F2\] > :not([hidden]) ~ :not([hidden]),
+  .ai-dark .divide-\[\#EFEFF1\] > :not([hidden]) ~ :not([hidden]) {
+    border-color: #2c2c32 !important;
+  }
+  .ai-dark input,
+  .ai-dark select {
+    background-color: #232327 !important;
+    color: #f4f4f5 !important;
+    border-color: #323238 !important;
   }
 }
