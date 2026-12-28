@@ -1229,8 +1229,8 @@ export default function AiDashboardV2() {
                         <XAxis dataKey="time" stroke="#8E9299" fontSize={11} tickLine={false} axisLine={false} />
                         <YAxis stroke="#8E9299" fontSize={11} tickLine={false} axisLine={false} />
                         <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#ECECEE', borderRadius: '14px', fontSize: '12px' }} />
-                        <Area type="monotone" dataKey="requests" stroke={currentAccent.color} strokeWidth={2.4} fill="url(#aiTrafficGrad)" isAnimationActive={false} />
-                        <Area type="monotone" dataKey="errors" stroke="#181818" strokeWidth={1.8} fill="none" isAnimationActive={false} />
+                        <Area type="monotone" dataKey="requests" stroke={currentAccent.color} strokeWidth={2.4} fill="url(#aiTrafficGrad)" isAnimationActive={!reduceMotion} animationDuration={850} />
+                        <Area type="monotone" dataKey="errors" stroke="#181818" strokeWidth={1.8} fill="none" isAnimationActive={!reduceMotion} animationDuration={850} />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
@@ -1709,8 +1709,8 @@ export default function AiDashboardV2() {
                           fontSize: '12px',
                         }}
                       />
-                      <Area type="monotone" dataKey="req" stroke={currentAccent.color} strokeWidth={2.2} fill="url(#aiOrangeArea)" isAnimationActive={false} />
-                      <Area type="monotone" dataKey="err" stroke="#181818" strokeWidth={1.8} fill="none" isAnimationActive={false} />
+                      <Area type="monotone" dataKey="req" stroke={currentAccent.color} strokeWidth={2.2} fill="url(#aiOrangeArea)" isAnimationActive={!reduceMotion} animationDuration={850} />
+                      <Area type="monotone" dataKey="err" stroke="#181818" strokeWidth={1.8} fill="none" isAnimationActive={!reduceMotion} animationDuration={850} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -1736,7 +1736,7 @@ export default function AiDashboardV2() {
                         outerRadius={64}
                         paddingAngle={3}
                         stroke="none"
-                        isAnimationActive={false}
+                        isAnimationActive={!reduceMotion} animationDuration={850}
                       >
                         {regionSplit.map((r, i) => (
                           <Cell key={i} fill={r.color} />
@@ -1963,7 +1963,7 @@ export default function AiDashboardV2() {
                         endAngle={-270}
                         stroke="none"
                         cornerRadius={6}
-                        isAnimationActive={false}
+                        isAnimationActive={!reduceMotion} animationDuration={850}
                       >
                         <Cell fill={currentAccent.color} />
                         <Cell fill="#F2F2F3" />

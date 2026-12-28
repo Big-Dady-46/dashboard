@@ -122,137 +122,6 @@
     border: 1px solid rgba(34, 34, 32, 0.14);
   }
 
-  /* ---- AI Dashboard v2 Signature Motion System ---- */
-  @keyframes aiFadeUp {
-    from {
-      opacity: 0;
-      transform: translateY(12px) scale(0.992);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  @keyframes aiPopIn {
-    from {
-      opacity: 0;
-      transform: translateY(-6px) scale(0.96);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  @keyframes aiPulseHalo {
-    0% {
-      transform: scale(0.95);
-      opacity: 0.7;
-    }
-    70% {
-      transform: scale(1.65);
-      opacity: 0;
-    }
-    100% {
-      transform: scale(1.65);
-      opacity: 0;
-    }
-  }
-
-  @keyframes aiBarRise {
-    from {
-      transform: scaleY(0.15);
-      opacity: 0.4;
-    }
-    to {
-      transform: scaleY(1);
-      opacity: 1;
-    }
-  }
-
-  .ai-fade-up {
-    animation: aiFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .ai-fade-up-delay-1 {
-    animation: aiFadeUp 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
-  }
-
-  .ai-fade-up-delay-2 {
-    animation: aiFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
-  }
-
-  .ai-pop-in {
-    animation: aiPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .ai-pulse-halo {
-    animation: aiPulseHalo 2.1s cubic-bezier(0, 0, 0.2, 1) infinite;
-  }
-
-  .ai-bar-rise {
-    transform-origin: bottom;
-    animation: aiBarRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  /* Staggered card choreography */
-  @keyframes aiCardIn {
-    from {
-      opacity: 0;
-      transform: translateY(20px) scale(0.975);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  @keyframes aiTilePop {
-    from {
-      opacity: 0;
-      transform: scale(0.5);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  @keyframes aiShimmer {
-    0% {
-      transform: translateX(-120%);
-    }
-    100% {
-      transform: translateX(180%);
-    }
-  }
-
-  .ai-card-in {
-    animation: aiCardIn 0.58s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .ai-tile-pop {
-    animation: aiTilePop 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .ai-progress-fill {
-    transition: width 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .ai-press:active {
-    transform: scale(0.96);
-  }
-
-  /* Reduce motion mode toggled from Settings gear */
-  .ai-reduce-motion *,
-  .ai-reduce-motion *::before,
-  .ai-reduce-motion *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
   /* Dynamic live accent color across ALL AI Dashboard v2 elements */
   .ai-v2-root .bg-\[\#EA632C\] {
     background-color: var(--ai-accent, #ea632c) !important;
@@ -322,4 +191,114 @@
     color: #f4f4f5 !important;
     border-color: #323238 !important;
   }
+}
+
+/* ---- AI Dashboard v2 Motion Choreography (top-level so Tailwind never strips keyframes) ---- */
+@keyframes aiFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes aiPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes aiPulseHalo {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.78;
+  }
+  70% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes aiBarRise {
+  from {
+    transform: scaleY(0.08);
+    opacity: 0.3;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes aiCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.968);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes aiTilePop {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ai-fade-up {
+  will-change: transform, opacity;
+  animation: aiFadeUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ai-card-in {
+  will-change: transform, opacity;
+  animation: aiCardIn 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ai-pop-in {
+  will-change: transform, opacity;
+  animation: aiPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ai-pulse-halo {
+  animation: aiPulseHalo 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.ai-bar-rise {
+  transform-origin: bottom;
+  will-change: transform, opacity;
+  animation: aiBarRise 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ai-tile-pop {
+  will-change: transform, opacity;
+  animation: aiTilePop 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Reduce motion mode toggled from Settings gear */
+.ai-reduce-motion *,
+.ai-reduce-motion *::before,
+.ai-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }
