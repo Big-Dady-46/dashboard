@@ -496,65 +496,65 @@
 }
 
 .ai-fade-up {
-  animation: aiFadeUp 0.48s var(--ai-ease) both;
+  animation: aiFadeUp 0.48s var(--ai-ease) backwards;
 }
 
 .ai-card-in {
-  animation: aiCardIn 0.52s var(--ai-ease) both;
+  animation: aiCardIn 0.52s var(--ai-ease) backwards;
 }
 
 .ai-rv {
-  animation: aiRiseBlur 0.38s var(--ai-ease) both;
+  animation: aiRiseBlur 0.38s var(--ai-ease) backwards;
 }
 
 .ai-word-in {
   display: inline-block;
-  animation: aiWordIn 0.52s var(--ai-ease) both;
+  animation: aiWordIn 0.52s var(--ai-ease) backwards;
 }
 
 .ai-pop-scale {
-  animation: aiPopScale 0.4s var(--ai-ease) both;
+  animation: aiPopScale 0.4s var(--ai-ease) backwards;
 }
 
 .ai-wordmark-wipe {
   display: inline-block;
-  animation: aiWordmarkWipe 0.52s var(--ai-ease) both;
+  animation: aiWordmarkWipe 0.52s var(--ai-ease) backwards;
 }
 
 .ai-sidebar-in {
-  animation: aiSidebarIn 0.62s var(--ai-ease) both;
+  animation: aiSidebarIn 0.62s var(--ai-ease) backwards;
 }
 
 /* Cascade every sidebar nav button cleanly from the left when sidebar opens */
 .ai-v2-root aside nav > button {
-  animation: aiNavSlide 0.44s var(--ai-ease) both;
+  animation: aiNavSlide 0.44s var(--ai-ease) backwards;
 }
 
 /* Masked smooth slide-up entrance for ALL headings across every page */
 .ai-v2-root main h1 {
-  animation: aiHeadingReveal 0.58s var(--ai-ease) both;
+  animation: aiHeadingReveal 0.58s var(--ai-ease) backwards;
   animation-delay: 80ms;
 }
 .ai-v2-root main h2 {
-  animation: aiHeadingReveal 0.5s var(--ai-ease) both;
+  animation: aiHeadingReveal 0.5s var(--ai-ease) backwards;
   animation-delay: 110ms;
 }
 .ai-v2-root main h1 + p {
-  animation: aiRiseBlur 0.48s var(--ai-ease) both;
+  animation: aiRiseBlur 0.48s var(--ai-ease) backwards;
   animation-delay: 160ms;
 }
 
 .ai-header-in {
-  animation: aiHeaderIn 0.42s var(--ai-ease) both;
+  animation: aiHeaderIn 0.42s var(--ai-ease) backwards;
 }
 
 .ai-dial-in {
-  animation: aiDialSpinIn 0.72s var(--ai-ease) both;
+  animation: aiDialSpinIn 0.72s var(--ai-ease) backwards;
 }
 
 /* Auto-stagger EVERY table row across all sub-pages (Websites, DBs, Migrations, Releases, Logs) */
 .ai-v2-root tbody tr {
-  animation: aiRiseBlur 0.36s var(--ai-ease) both;
+  animation: aiRiseBlur 0.36s var(--ai-ease) backwards;
 }
 .ai-v2-root tbody tr:nth-child(1) { animation-delay: 20ms; }
 .ai-v2-root tbody tr:nth-child(2) { animation-delay: 55ms; }
@@ -568,7 +568,7 @@
 
 /* Auto-stagger cards inside sub-page grids so nothing pops in flat */
 .ai-v2-root main > div > .grid > * {
-  animation: aiCardIn 0.48s var(--ai-ease) both;
+  animation: aiCardIn 0.48s var(--ai-ease) backwards;
 }
 .ai-v2-root main > div > .grid > *:nth-child(1) { animation-delay: 30ms; }
 .ai-v2-root main > div > .grid > *:nth-child(2) { animation-delay: 85ms; }
@@ -577,9 +577,9 @@
 .ai-v2-root main > div > .grid > *:nth-child(5) { animation-delay: 250ms; }
 .ai-v2-root main > div > .grid > *:nth-child(n + 6) { animation-delay: 305ms; }
 
-/* Auto-stagger top utility bar controls */
+/* Auto-stagger top utility bar controls without trapping popovers */
 .ai-v2-root header > * {
-  animation: aiHeaderIn 0.42s var(--ai-ease) both;
+  animation: aiHeaderIn 0.42s var(--ai-ease) backwards;
 }
 .ai-v2-root header > *:nth-child(1) { animation-delay: 40ms; }
 .ai-v2-root header > *:nth-child(2) { animation-delay: 100ms; }

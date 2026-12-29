@@ -935,7 +935,7 @@ export default function AiDashboardV2() {
         {/* MAIN WORKSPACE COLUMN */}
         <main className="min-w-0 flex-1">
         {/* SLIM TOP UTILITY BAR — clean global search + right utility buttons */}
-        <header className="mb-5 flex items-center justify-between gap-3">
+        <header className="relative z-[60] mb-5 flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <button
               type="button"
@@ -962,7 +962,7 @@ export default function AiDashboardV2() {
           </div>
 
           {/* Right: Exact 3 circular utility buttons (Bell w/ halo, Settings gear, EN language) + Avatar */}
-          <div ref={headerMenuRef} className="relative flex shrink-0 items-center gap-1.5 xl:gap-2">
+          <div ref={headerMenuRef} className="relative z-[70] flex shrink-0 items-center gap-1.5 xl:gap-2">
             {/* 1. Bell Notifications */}
             <div className="relative">
               <button
@@ -1296,7 +1296,7 @@ export default function AiDashboardV2() {
                   {currentLang.sub} {stats.total} websites, isolated databases &amp; releases
                 </p>
               </div>
-              <div className="relative" ref={periodRef}>
+              <div className="relative z-[45]" ref={periodRef}>
                 <button
                   type="button"
                   onClick={() => setPeriodOpen((o) => !o)}
