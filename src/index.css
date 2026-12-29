@@ -143,15 +143,102 @@
     border-color: var(--ai-accent, #ea632c) !important;
   }
 
-  /* Clean dark theme mode for AI Dashboard v2 */
+  /* Dynamic surface var so concave folder-tab scoops match Light (#fff) AND Dark (#18181b) */
+  .ai-v2-root {
+    --ai-surface: #ffffff;
+  }
+
+  /* Clean dark theme mode for AI Dashboard v2 (rich velvet contrast matching CodeXr) */
   .ai-dark {
-    background-color: #0e0e10 !important;
+    --ai-surface: #161618;
+    background-color: #0b0b0d !important;
     color: #f4f4f5 !important;
   }
   .ai-dark .bg-white {
-    background-color: #18181b !important;
+    background-color: #161618 !important;
     color: #f4f4f5;
   }
+  .ai-dark .bg-\[\#FFF5F5\] {
+    background-color: rgba(220, 76, 76, 0.14) !important;
+  }
+  .ai-dark .hover\:bg-\[\#FEECEC\]:hover {
+    background-color: rgba(220, 76, 76, 0.22) !important;
+  }
+  .ai-dark .bg-\[\#FFF8F3\] {
+    background-color: rgba(234, 99, 44, 0.14) !important;
+  }
+  .ai-dark .hover\:bg-\[\#FFF1E6\]:hover {
+    background-color: rgba(234, 99, 44, 0.22) !important;
+  }
+  .ai-dark .bg-\[\#E6F5EF\] {
+    background-color: rgba(46, 167, 123, 0.18) !important;
+  }
+  .ai-dark .bg-\[\#FDEBEC\] {
+    background-color: rgba(220, 76, 76, 0.18) !important;
+  }
+  .ai-dark .bg-\[\#FEF3C7\] {
+    background-color: rgba(245, 158, 11, 0.2) !important;
+  }
+  .ai-dark .hover\:bg-\[\#EFEFF2\]:hover,
+  .ai-dark .hover\:bg-\[\#E7E7EA\]:hover,
+  .ai-dark .hover\:bg-\[\#E0E0E3\]:hover {
+    background-color: #2c2c34 !important;
+  }
+  /* Dark mode: risk pills inside Alert cards keep readable contrast */
+  .ai-dark span.bg-white.text-\[\#DC4C4C\] {
+    background-color: rgba(220, 76, 76, 0.22) !important;
+    color: #fca5a5 !important;
+  }
+  .ai-dark span.bg-white.text-\[\#EA632C\] {
+    background-color: rgba(234, 99, 44, 0.22) !important;
+    color: #fdba74 !important;
+  }
+  /* Dark mode: active swatch ring turns crisp white */
+  .ai-dark button[aria-label^="Accent"].border-\[\#181818\] {
+    border-color: #ffffff !important;
+  }
+  .ai-dark button[aria-label^="Accent"].border-\[\#EAEAEF\] {
+    border-color: #2f2f36 !important;
+  }
+
+  /* Dark mode: keep primary bg-[#181818] CTA buttons crisp white with dark ink */
+  .ai-dark button.bg-\[\#181818\] {
+    background-color: #ffffff !important;
+    color: #181818 !important;
+  }
+  .ai-dark button.bg-\[\#181818\]:hover {
+    background-color: #e4e4e7 !important;
+  }
+
+  /* Dark mode: preserve white circular icon badges & white buttons inside dark container cards ONLY (never match <button>!) */
+  .ai-dark div.bg-\[\#181818\].text-white .bg-white,
+  .ai-dark .ai-keep-white {
+    background-color: #ffffff !important;
+    color: #181818 !important;
+  }
+  .ai-dark div.bg-\[\#181818\].text-white {
+    background-color: #1c1c20 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .ai-dark .bg-\[\#262629\] {
+    background-color: #25252b !important;
+  }
+
+  /* Dark mode: keep SlidingPillGroup dark thumb crisp white with dark ink */
+  .ai-dark span.bg-\[\#181818\].z-10 {
+    background-color: #ffffff !important;
+  }
+  .ai-dark button.text-white.z-20,
+  .ai-dark button.text-white.z-20 span {
+    color: #181818 !important;
+  }
+
+  /* Dark mode: preserve white text inside colored gradient hero cards (Master Report, Reports cards) */
+  .ai-dark div.text-white,
+  .ai-dark div.text-white span {
+    color: #ffffff;
+  }
+
   .ai-dark .bg-\[\#F5F5F7\],
   .ai-dark .bg-\[\#F4F4F6\],
   .ai-dark .bg-\[\#F7F7F9\],
@@ -403,13 +490,86 @@
 
 /* Tactile spring press on buttons & switches inside AI Dashboard v2 */
 .ai-v2-root button {
-  transition: transform 0.22s var(--ai-ease), background-color 0.22s var(--ai-ease), color 0.22s var(--ai-ease), box-shadow 0.22s var(--ai-ease), opacity 0.22s var(--ai-ease);
+  transition: transform 0.25s var(--ai-ease), background-color 0.22s var(--ai-ease), color 0.22s var(--ai-ease), box-shadow 0.25s var(--ai-ease), opacity 0.22s var(--ai-ease);
 }
 .ai-v2-root button:active {
   transform: scale(0.97);
 }
+.ai-v2-root button.bg-\[\#181818\]:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -10px rgba(24, 24, 24, 0.55);
+}
+.ai-v2-root button.rounded-full.bg-white.h-9:hover {
+  transform: translateY(-1px) scale(1.04);
+}
 .ai-v2-root button[aria-label^="Toggle"] span {
   transition: left 0.4s var(--ai-spring), width 0.2s var(--ai-ease);
+}
+.ai-v2-root button[aria-label^="Toggle"]:active span {
+  width: 24px;
+}
+/* Arrow slide nudge on links like "View all →", "Manage →" */
+.ai-v2-root button.hover\:underline:hover,
+.ai-v2-root button.text-\[\#EA632C\]:hover {
+  transform: translateX(2px);
+}
+
+/* Dark mode: ONLY the sliding active main nav pill (z-10) flips to crisp white with dark ink */
+.ai-dark nav > span.z-10 {
+  background-color: #ffffff !important;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.55) !important;
+}
+.ai-dark nav button.text-white,
+.ai-dark nav button.text-white span {
+  color: #181818 !important;
+}
+
+/* Settings gear 360° hover spin (0.5s) */
+.ai-gear-btn .ai-gear-icon {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center;
+}
+.ai-gear-btn:hover .ai-gear-icon,
+.ai-gear-btn[aria-expanded='true'] .ai-gear-icon {
+  transform: rotate(360deg);
+}
+
+/* Water-wave circular clip-path reveal for Settings popover */
+@keyframes aiWavePop {
+  from {
+    opacity: 0.4;
+    clip-path: circle(0% at 90% 0%);
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    clip-path: circle(160% at 90% 0%);
+    transform: translateY(0) scale(1);
+  }
+}
+.ai-wave-pop {
+  will-change: clip-path, transform, opacity;
+  animation: aiWavePop 0.65s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+/* Freeze CSS color transitions during View Transition snapshot capture so old & new frames are 100% razor-sharp */
+.ai-no-color-transition *,
+.ai-no-color-transition *::before,
+.ai-no-color-transition *::after {
+  transition: none !important;
+}
+
+/* Circular water-wave ripple for Light <-> Dark View Transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
 }
 
 /* Reduce motion mode toggled from Settings gear */

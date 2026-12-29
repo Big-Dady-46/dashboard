@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Area,
   AreaChart,
@@ -117,16 +118,111 @@ const HEATMAP_52 = Array.from({ length: 7 }, (_, r) =>
   Array.from({ length: 52 }, (_, c) => ((r * 7 + c * 13 + (c % 5) * 3) % 11 === 0 ? 4 : (r + c * 3) % 7 === 0 ? 3 : (r * 3 + c) % 5 === 0 ? 2 : (r + c) % 3 === 0 ? 1 : 0))
 );
 
-const heatBg = (lvl: number, accent: string) =>
+const heatBg = (lvl: number, accent: string, isDark = false) =>
   lvl === 4
     ? accent
     : lvl === 3
-    ? `color-mix(in srgb, ${accent} 65%, white)`
+    ? `color-mix(in srgb, ${accent} 65%, ${isDark ? '#18181b' : 'white'})`
     : lvl === 2
-    ? `color-mix(in srgb, ${accent} 32%, white)`
+    ? `color-mix(in srgb, ${accent} 36%, ${isDark ? '#18181b' : 'white'})`
     : lvl === 1
-    ? '#ECECEE'
+    ? isDark
+      ? '#2E2E35'
+      : '#ECECEE'
+    : isDark
+    ? '#232329'
     : '#F4F4F5';
+
+function SlidingPillGroup<T extends string>({
+  options,
+  value,
+  onChange,
+  reduceMotion,
+  tone = 'dark',
+}: {
+  options: Array<{ id: T; label: string; count?: number }>;
+  value: T;
+  onChange: (val: T) => void;
+  reduceMotion: boolean;
+  tone?: 'dark' | 'white';
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [thumb, setThumb] = useState({ left: 4, width: 48 });
+
+  useEffect(() => {
+    const update = () => {
+      const el = btnRefs.current[value];
+      if (el && wrapRef.current) {
+        setThumb({ left: el.offsetLeft, width: el.offsetWidth });
+      }
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [value, options.length]);
+
+  return (
+    <div
+      ref={wrapRef}
+      className="relative inline-flex flex-wrap items-center gap-0.5 rounded-full bg-[#F5F5F7] p-1"
+    >
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute bottom-1 top-1 z-10 rounded-full will-change-[transform,width] ${
+          tone === 'white'
+            ? 'bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]'
+            : 'bg-[#181818] shadow-[0_4px_12px_-4px_rgba(24,24,24,0.45)]'
+        }`}
+        style={{
+          left: 0,
+          transform: `translateX(${thumb.left}px)`,
+          width: `${thumb.width}px`,
+          transition: reduceMotion
+            ? 'none'
+            : 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), width 0.36s cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+      />
+      {options.map((opt) => {
+        const active = opt.id === value;
+        return (
+          <button
+            key={opt.id}
+            ref={(el) => {
+              btnRefs.current[opt.id] = el;
+            }}
+            type="button"
+            onClick={() => onChange(opt.id)}
+            className={`relative z-20 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-transparent px-3.5 py-1.5 text-[12px] font-medium transition-colors duration-200 ${
+              tone === 'white'
+                ? active
+                  ? 'text-[#181818]'
+                  : 'text-[#7A7D85] hover:text-[#181818]'
+                : active
+                ? 'text-white'
+                : 'text-[#5E6068] hover:text-[#181818]'
+            }`}
+          >
+            <span>{opt.label}</span>
+            {opt.count !== undefined && (
+              <span
+                className={`rounded-full px-1.5 py-0.5 tabular-nums text-[10px] ${
+                  active
+                    ? tone === 'white'
+                      ? 'bg-[#F5F5F7] text-[#181818]'
+                      : 'bg-white/20 text-white'
+                    : 'bg-white text-[#7A7D85]'
+                }`}
+              >
+                {opt.count}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 function useCountUp(target: number, duration = 680, key = 0, enabled = true): number {
   const [val, setVal] = useState(enabled ? 0 : target);
@@ -195,12 +291,14 @@ export default function AiDashboardV2() {
   const [liveUpdateOn, setLiveUpdateOn] = useState(true);
   const periodRef = useRef<HTMLDivElement>(null);
   const headerMenuRef = useRef<HTMLDivElement>(null);
+  const settingsBtnRef = useRef<HTMLButtonElement>(null);
   const tabBarRef = useRef<HTMLDivElement>(null);
   const tabBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [tabThumb, setTabThumb] = useState({ left: 0, width: 96 });
   const navBarRef = useRef<HTMLElement>(null);
   const navBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [navThumb, setNavThumb] = useState({ left: 4, width: 96 });
+  const [navChipRects, setNavChipRects] = useState<Array<{ id: string; left: number; width: number }>>([]);
   const currentPeriod = PERIOD_OPTIONS.find((p) => p.id === periodId) ?? PERIOD_OPTIONS[1];
   const currentLang = LANG_OPTIONS.find((l) => l.code === langCode) ?? LANG_OPTIONS[0];
   const currentAccent = ACCENT_OPTIONS.find((a) => a.id === accentId) ?? ACCENT_OPTIONS[0];
@@ -316,7 +414,7 @@ export default function AiDashboardV2() {
         Math.max(1, activeCount)
     );
     return { total, activeCount, inactiveCount, healthyDbs, criticalDbs, synced, errors24h, storageGb, quotaGb, avgLatency };
-  }, [websites, currentAccent.color]);
+  }, [websites, currentAccent.color, themeMode]);
 
   const regionSplit = useMemo(() => {
     const denom = Math.max(1, websites.length);
@@ -326,11 +424,11 @@ export default function AiDashboardV2() {
     };
     return [
       make('us-east-1', currentAccent.color),
-      make('eu-central-1', '#181818'),
+      make('eu-central-1', themeMode === 'dark' ? '#A1A1AA' : '#181818'),
       make('ap-south-1', '#3B78F6'),
       make('me-central-1', '#2EA77B'),
     ];
-  }, [websites, currentAccent.color]);
+  }, [websites, currentAccent.color, themeMode]);
 
   const latestMig = migrations[0];
   const migFailed = latestMig?.results.filter((r) => r.status === 'failed').length || 0;
@@ -345,6 +443,11 @@ export default function AiDashboardV2() {
   const animReq = useCountUp(reqTargetNum, 820, introKey, !reduceMotion);
   const animErr = useCountUp(periodErrors, 640, introKey, !reduceMotion);
   const animHealthyDbs = useCountUp(stats.healthyDbs, 680, introKey, !reduceMotion);
+
+  useEffect(() => {
+    document.documentElement.style.backgroundColor = themeMode === 'dark' ? '#0b0b0d' : '#f5f5f7';
+    document.body.style.backgroundColor = themeMode === 'dark' ? '#0b0b0d' : '#f5f5f7';
+  }, [themeMode]);
 
   useEffect(() => {
     const updateThumb = () => {
@@ -364,10 +467,21 @@ export default function AiDashboardV2() {
       if (btn && navBarRef.current) {
         setNavThumb({ left: btn.offsetLeft, width: btn.offsetWidth });
       }
+      const rects = NAV_PILLS.map((item) => {
+        const el = navBtnRefs.current[item.id];
+        return el ? { id: item.id, left: el.offsetLeft, width: el.offsetWidth } : null;
+      }).filter((r): r is { id: NavSection; left: number; width: number } => r !== null);
+      setNavChipRects(rects);
     };
     updateNavThumb();
+    const t1 = window.setTimeout(updateNavThumb, 60);
+    const t2 = window.setTimeout(updateNavThumb, 320);
     window.addEventListener('resize', updateNavThumb);
-    return () => window.removeEventListener('resize', updateNavThumb);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.removeEventListener('resize', updateNavThumb);
+    };
   }, [active, introKey]);
 
   const activePct = Math.round((stats.activeCount / Math.max(1, stats.total)) * 100);
@@ -551,16 +665,25 @@ export default function AiDashboardV2() {
             </span>
           </button>
 
-          {/* Center: Original SEPARATE White Floating Pills + Sliding Dark #181818 Thumb */}
+          {/* Center: Original SEPARATE White Floating Pills (z-0) + Sliding Dark #181818 Thumb (z-10) + Transparent Crisp Labels (z-20) */}
           <nav
             ref={navBarRef}
             aria-label="Primary navigation"
             className="order-3 relative flex w-full min-w-0 items-center gap-1 overflow-x-auto pb-1 lg:order-2 lg:w-auto lg:justify-center lg:overflow-visible lg:pb-0 xl:gap-1.5"
           >
-            {/* Sliding Dark Pill Thumb (z-10: BELOW z-20 buttons) */}
+            {/* Layer z-0: Individual white pill backgrounds — NEVER cover the sliding dark pill! */}
+            {navChipRects.map((chip) => (
+              <span
+                key={`chip-${chip.id}`}
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-1 top-0 z-0 rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.03)] lg:bottom-0"
+                style={{ left: chip.left, width: chip.width }}
+              />
+            ))}
+            {/* Layer z-10: Sliding Dark Pill Thumb (glides smoothly ABOVE white pills, BELOW text labels) */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-1 top-0 z-10 rounded-full bg-[#181818] shadow-[0_6px_16px_-8px_rgba(24,24,24,0.55)] lg:bottom-0"
+              className="pointer-events-none absolute bottom-1 top-0 z-10 rounded-full bg-[#181818] shadow-[0_6px_16px_-8px_rgba(24,24,24,0.55)] will-change-[transform,width] lg:bottom-0"
               style={{
                 left: 0,
                 transform: `translateX(${navThumb.left}px)`,
@@ -581,13 +704,13 @@ export default function AiDashboardV2() {
                   type="button"
                   onClick={() => navigate(item.id)}
                   style={{ animationDelay: `${160 + navIdx * 40}ms` }}
-                  className={`ai-rv group relative z-20 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-300 xl:gap-1.5 xl:px-3 xl:py-2 xl:text-[12px] ${
-                    isAct
-                      ? 'bg-transparent text-white'
-                      : 'bg-white text-[#4B4D54] shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:bg-[#ECECEE] hover:text-[#181818]'
+                  className={`ai-rv relative z-20 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-transparent px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-300 xl:gap-1.5 xl:px-3 xl:py-2 xl:text-[12px] ${
+                    isAct ? 'text-white' : 'text-[#4B4D54] hover:text-[#181818]'
                   }`}
                 >
-                  <span className={isAct ? 'text-white' : 'text-[#7A7D85]'}>{item.icon}</span>
+                  <span className={`inline-flex items-center overflow-hidden transition-all duration-300 ${isAct ? 'mr-1 w-3.5 opacity-100' : 'w-0 opacity-0'}`}>
+                    {item.icon}
+                  </span>
                   <span>{item.label}</span>
                 </button>
               );
@@ -689,16 +812,17 @@ export default function AiDashboardV2() {
             {/* 2. Settings Gear — EXACT Appearance / Accent / Motion Popover (Image 2) */}
             <div className="relative">
               <button
+                ref={settingsBtnRef}
                 type="button"
                 onClick={() => setHeaderMenu((m) => (m === 'settings' ? 'none' : 'settings'))}
                 aria-label="Quick settings"
                 aria-expanded={headerMenu === 'settings'}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#181818] shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#EFEFF1]"
+                className="ai-gear-btn flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#181818] shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#EFEFF1]"
               >
-                <Settings className="h-[16px] w-[16px]" />
+                <Settings className="ai-gear-icon h-[16px] w-[16px]" />
               </button>
               {headerMenu === 'settings' && (
-                <div className="ai-pop-in absolute right-0 top-12 z-50 w-[290px] overflow-hidden rounded-[22px] border border-[#EFEFF1] bg-white p-4 shadow-[0_24px_54px_-16px_rgba(24,24,24,0.24)]">
+                <div className="ai-wave-pop absolute right-0 top-12 z-50 w-[290px] overflow-hidden rounded-[22px] border border-[#EFEFF1] bg-white p-4 shadow-[0_24px_54px_-16px_rgba(24,24,24,0.24)]">
                   {/* APPEARANCE */}
                   <div className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#8E9299]">
                     Appearance
@@ -708,9 +832,56 @@ export default function AiDashboardV2() {
                       <button
                         key={mode}
                         type="button"
-                        onClick={() => {
-                          setThemeMode(mode);
-                          notify(`Switched to ${mode === 'light' ? 'Light' : 'Dark'} mode`);
+                        onClick={(e) => {
+                          if (mode === themeMode) return;
+                          const doc = document as Document & {
+                            startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+                          };
+                          const applyTheme = () => {
+                            setThemeMode(mode);
+                            document.documentElement.style.backgroundColor =
+                              mode === 'dark' ? '#0b0b0d' : '#f5f5f7';
+                            document.body.style.backgroundColor =
+                              mode === 'dark' ? '#0b0b0d' : '#f5f5f7';
+                            notify(`Switched to ${mode === 'light' ? 'Light' : 'Dark'} mode`);
+                          };
+                          if (!doc.startViewTransition || reduceMotion) {
+                            applyTheme();
+                            return;
+                          }
+                          const btnRect = (e.currentTarget as HTMLButtonElement).getBoundingClientRect();
+                          const x = btnRect.left + btnRect.width / 2;
+                          const y = btnRect.top + btnRect.height / 2;
+                          const endRadius = Math.hypot(
+                            Math.max(x, window.innerWidth - x),
+                            Math.max(y, window.innerHeight - y)
+                          );
+                          const root = document.documentElement;
+                          root.classList.add('ai-no-color-transition');
+                          const vt = doc.startViewTransition(() => {
+                            flushSync(() => {
+                              applyTheme();
+                            });
+                          });
+                          const cleanup = () => root.classList.remove('ai-no-color-transition');
+                          vt.ready
+                            .then(() => {
+                              root.animate(
+                                {
+                                  clipPath: [
+                                    `circle(0px at ${x}px ${y}px)`,
+                                    `circle(${endRadius}px at ${x}px ${y}px)`,
+                                  ],
+                                },
+                                {
+                                  duration: 720,
+                                  easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                                  pseudoElement: '::view-transition-new(root)',
+                                }
+                              );
+                            })
+                            .catch(cleanup);
+                          (vt as unknown as { finished?: Promise<void> }).finished?.finally(cleanup);
                         }}
                         className={`rounded-full py-1.5 text-[12.5px] font-medium capitalize transition-all ${
                           themeMode === mode
@@ -840,7 +1011,7 @@ export default function AiDashboardV2() {
                         }`}
                       >
                         <span className="flex items-center gap-2">
-                          <span className="font-mono text-[10.5px] opacity-75">{lang.code}</span>
+                          <span className="tabular-nums text-[10.5px] opacity-75">{lang.code}</span>
                           <span>{lang.label}</span>
                         </span>
                         {sel && <Check className="h-3.5 w-3.5 text-[#EA632C]" />}
@@ -953,7 +1124,7 @@ export default function AiDashboardV2() {
                     <span
                       className="pointer-events-none absolute bottom-[1px] -left-[14px] h-[14px] w-[14px]"
                       style={{
-                        background: 'radial-gradient(circle at 0 0, transparent 14px, #FFFFFF 14.5px)',
+                        background: 'radial-gradient(circle at 0 0, transparent 14px, var(--ai-surface) 14.5px)',
                       }}
                     />
                   )}
@@ -961,7 +1132,7 @@ export default function AiDashboardV2() {
                   <span
                     className="pointer-events-none absolute bottom-[1px] -right-[14px] h-[14px] w-[14px]"
                     style={{
-                      background: 'radial-gradient(circle at 100% 0, transparent 14px, #FFFFFF 14.5px)',
+                      background: 'radial-gradient(circle at 100% 0, transparent 14px, var(--ai-surface) 14.5px)',
                     }}
                   />
                 </span>
@@ -1028,9 +1199,11 @@ export default function AiDashboardV2() {
                                 animationDelay: `${(col * 55 + row * 35)}ms`,
                                 backgroundColor:
                                   col >= 4 && row >= h - 2
-                                    ? `color-mix(in srgb, ${currentAccent.color} 55%, white)`
+                                    ? `color-mix(in srgb, ${currentAccent.color} ${themeMode === 'dark' ? '62%' : '55%'}, ${themeMode === 'dark' ? '#161618' : 'white'})`
                                     : col >= 3
-                                    ? `color-mix(in srgb, ${currentAccent.color} 22%, white)`
+                                    ? `color-mix(in srgb, ${currentAccent.color} ${themeMode === 'dark' ? '26%' : '22%'}, ${themeMode === 'dark' ? '#161618' : 'white'})`
+                                    : themeMode === 'dark'
+                                    ? '#242429'
                                     : '#EFEFF1',
                               }}
                             />
@@ -1156,69 +1329,108 @@ export default function AiDashboardV2() {
                       </div>
                     </div>
 
-                    {/* Card 3: Healthy Databases — exact clean codexrui proportion */}
+                    {/* Card 3: Healthy Databases — exact codexrui Net Profit 3-segment stacked bar */}
                     <div
                       className="ai-card-in flex flex-col justify-between rounded-[26px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.024)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-18px_rgba(24,24,24,0.14)]"
                       style={{ animationDelay: '190ms' }}
                     >
-                      <div className="flex items-center gap-2 text-[14px] font-medium text-[#181818]">
-                        <Database className="h-4 w-4 text-[#5E6068]" />
-                        <span>Healthy Databases</span>
+                      <div>
+                        <div className="flex items-center gap-2 text-[14px] font-medium text-[#181818]">
+                          <Database className="h-4 w-4 text-[#5E6068]" />
+                          <span>Healthy Databases</span>
+                        </div>
+                        <div className="mt-4 text-[32px] font-medium leading-none tracking-[-0.03em] text-[#181818] tabular-nums">
+                          {animHealthyDbs}
+                          <span className="ml-1.5 text-[20px] font-normal text-[#9CA3AF]">/ {stats.total}</span>
+                        </div>
+                        <div className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11.5px]">
+                          <span
+                            className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[9px] text-white"
+                            style={{ backgroundColor: currentAccent.color }}
+                          >
+                            ↗
+                          </span>
+                          <span className="font-medium" style={{ color: currentAccent.color }}>{dbPct}%</span>
+                          <span className="text-[#7A7D85]">healthy pool</span>
+                        </div>
                       </div>
-                      <div className="mt-5 text-[32px] font-medium leading-none tracking-[-0.03em] text-[#181818] tabular-nums">
-                        {animHealthyDbs}
-                        <span className="ml-1.5 text-[20px] font-normal text-[#9CA3AF]">/ {stats.total}</span>
-                      </div>
-                      <div className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11.5px]">
-                        <span
-                          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[9px] text-white"
-                          style={{ backgroundColor: currentAccent.color }}
-                        >
-                          ↗
-                        </span>
-                        <span className="font-medium" style={{ color: currentAccent.color }}>{dbPct}%</span>
-                        <span className="text-[#7A7D85]">healthy pool</span>
+                      {/* Exact 3-segment stacked bar + legend */}
+                      <div className="mt-5">
+                        <div className="mb-1.5 flex items-center justify-between text-[10.5px] font-medium">
+                          <span className="text-[#7A7D85]">{activePct}%</span>
+                          <span
+                            className="rounded-full px-2 py-0.5 text-[10px] font-semibold text-white"
+                            style={{ backgroundColor: currentAccent.color }}
+                          >
+                            {stats.healthyDbs} DBs
+                          </span>
+                          <span className="text-[#2EA77B]">{migPct}%</span>
+                        </div>
+                        <div className="flex h-2 w-full gap-1 overflow-hidden">
+                          <div className="h-2 rounded-full bg-[#181818]" style={{ width: '38%', backgroundColor: themeMode === 'dark' ? '#A1A1AA' : '#181818' }} />
+                          <div className="h-2 rounded-full" style={{ width: '36%', backgroundColor: currentAccent.color }} />
+                          <div className="h-2 flex-1 rounded-full bg-[#2EA77B]" />
+                        </div>
+                        <div className="mt-2 flex items-center justify-between text-[10px] text-[#8E9299]">
+                          <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: themeMode === 'dark' ? '#A1A1AA' : '#181818' }} /> Active</span>
+                          <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: currentAccent.color }} /> Healthy</span>
+                          <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#2EA77B]" /> Migrated</span>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Card 4: Clean Master Report Gradient with 3 Fanned Tilted Cards */}
+                    {/* Card 4: Master Report Gradient — exact 3 tilted sheets + 3-col divider row */}
                     <div
                       onClick={() => setOverviewTab('reports')}
                       role="button"
                       tabIndex={0}
                       onKeyDown={(e) => e.key === 'Enter' && setOverviewTab('reports')}
-                      className="ai-card-in group relative flex cursor-pointer flex-col justify-end overflow-hidden rounded-[26px] p-6 text-white transition-all duration-200 hover:-translate-y-0.5"
+                      className="ai-card-in group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[26px] p-6 text-white transition-all duration-200 hover:-translate-y-0.5"
                       style={{
                         animationDelay: '250ms',
                         background: `linear-gradient(145deg, ${currentAccent.color} 0%, ${currentAccent.end} 100%)`,
                         boxShadow: `0 14px 32px -16px color-mix(in srgb, ${currentAccent.end} 48%, transparent)`,
-                        minHeight: '166px',
+                        minHeight: '180px',
                       }}
                     >
-                      {/* 3 fanned tilted frosted release cards */}
-                      <div className="pointer-events-none absolute -top-2 right-3 flex items-start">
-                        <div className="w-[74px] -rotate-12 rounded-xl border border-white/30 bg-white/18 p-2.5 backdrop-blur-md transition-transform duration-300 group-hover:-rotate-6">
-                          <div className="text-[9px] font-semibold text-white">v4.12</div>
-                          <div className="mt-1.5 h-1 w-10 rounded bg-white/65" />
+                      {/* 3 larger fanned tilted frosted release sheets */}
+                      <div className="pointer-events-none absolute -top-2 right-2 flex items-start">
+                        <div className="w-[82px] -rotate-12 rounded-xl border border-white/30 bg-white/18 p-2.5 backdrop-blur-md transition-transform duration-300 group-hover:-rotate-6">
+                          <div className="text-[9.5px] font-semibold text-white">v4.12</div>
+                          <div className="mt-1.5 h-1 w-11 rounded bg-white/65" />
+                          <div className="mt-1 h-1 w-8 rounded bg-white/40" />
+                          <div className="mt-1 h-1 w-6 rounded bg-white/30" />
+                        </div>
+                        <div className="-ml-4 mt-3 w-[82px] rotate-2 rounded-xl border border-white/35 bg-white/24 p-2.5 backdrop-blur-md transition-transform duration-300 group-hover:rotate-6">
+                          <div className="text-[9.5px] font-semibold text-white">v4.11</div>
+                          <div className="mt-1.5 h-1 w-11 rounded bg-white/65" />
+                          <div className="mt-1 h-1 w-9 rounded bg-white/40" />
+                          <div className="mt-1 h-1 w-7 rounded bg-white/30" />
+                        </div>
+                        <div className="-ml-4 mt-1 w-[82px] rotate-12 rounded-xl border border-white/30 bg-white/18 p-2.5 backdrop-blur-md transition-transform duration-300 group-hover:rotate-[16deg]">
+                          <div className="text-[9.5px] font-semibold text-white">v4.10</div>
+                          <div className="mt-1.5 h-1 w-11 rounded bg-white/65" />
                           <div className="mt-1 h-1 w-7 rounded bg-white/40" />
                         </div>
-                        <div className="-ml-4 mt-3 w-[74px] rotate-3 rounded-xl border border-white/35 bg-white/22 p-2.5 backdrop-blur-md transition-transform duration-300 group-hover:rotate-6">
-                          <div className="text-[9px] font-semibold text-white">v4.11</div>
-                          <div className="mt-1.5 h-1 w-10 rounded bg-white/65" />
-                          <div className="mt-1 h-1 w-8 rounded bg-white/40" />
-                        </div>
-                        <div className="-ml-4 mt-1 w-[74px] rotate-12 rounded-xl border border-white/30 bg-white/18 p-2.5 backdrop-blur-md transition-transform duration-300 group-hover:rotate-[16deg]">
-                          <div className="text-[9px] font-semibold text-white">v4.10</div>
-                          <div className="mt-1.5 h-1 w-10 rounded bg-white/65" />
-                          <div className="mt-1 h-1 w-6 rounded bg-white/40" />
-                        </div>
                       </div>
-                      <div className="relative">
-                        <div className="text-[20px] font-medium leading-[1.15] tracking-[-0.02em]">
-                          Master<br />Report
+                      <div className="relative mt-auto pt-14">
+                        <div className="text-[11px] font-medium text-white/80">Total Fleet Overview</div>
+                        <div className="text-[20px] font-medium leading-tight tracking-[-0.02em]">
+                          Master Report
                         </div>
-                        <div className="mt-1 text-[11.5px] text-white/80">
-                          {stats.synced} synced · {stats.total - stats.synced} pending
+                        <div className="mt-3 grid grid-cols-3 divide-x divide-white/25 pt-2">
+                          <div className="pr-2">
+                            <div className="text-[10px] text-white/75">Active</div>
+                            <div className="text-[16px] font-semibold tabular-nums">{stats.activeCount}</div>
+                          </div>
+                          <div className="px-2">
+                            <div className="text-[10px] text-white/75">Synced</div>
+                            <div className="text-[16px] font-semibold tabular-nums">{stats.synced}</div>
+                          </div>
+                          <div className="pl-2">
+                            <div className="text-[10px] text-white/75">Total</div>
+                            <div className="text-[16px] font-semibold tabular-nums">{stats.total}</div>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1266,18 +1478,15 @@ export default function AiDashboardV2() {
                       <h2 className="text-[15.5px] font-semibold text-[#181818]">Live Edge Traffic & Error Curve</h2>
                       <p className="text-[11.5px] text-[#7A7D85]">Throughput across all {stats.activeCount} active multi-tenant websites</p>
                     </div>
-                    <div className="inline-flex rounded-full bg-[#F2F2F3] p-0.5">
-                      {(['24H', '7D'] as const).map((w) => (
-                        <button
-                          key={w}
-                          type="button"
-                          onClick={() => setTrafficWin(w)}
-                          className={`rounded-full px-3.5 py-1 text-[11px] font-medium ${trafficWin === w ? 'bg-[#181818] text-white' : 'text-[#5E6068]'}`}
-                        >
-                          {w}
-                        </button>
-                      ))}
-                    </div>
+                    <SlidingPillGroup
+                      options={[
+                        { id: '24H', label: '24H' },
+                        { id: '7D', label: '7D' },
+                      ]}
+                      value={trafficWin}
+                      onChange={setTrafficWin}
+                      reduceMotion={reduceMotion}
+                    />
                   </div>
                   <div className="h-[280px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
@@ -1293,7 +1502,7 @@ export default function AiDashboardV2() {
                         <YAxis stroke="#8E9299" fontSize={11} tickLine={false} axisLine={false} />
                         <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#ECECEE', borderRadius: '14px', fontSize: '12px' }} />
                         <Area type="monotone" dataKey="requests" stroke={currentAccent.color} strokeWidth={2.4} fill="url(#aiTrafficGrad)" isAnimationActive={!reduceMotion} animationDuration={850} />
-                        <Area type="monotone" dataKey="errors" stroke="#181818" strokeWidth={1.8} fill="none" isAnimationActive={!reduceMotion} animationDuration={850} />
+                        <Area type="monotone" dataKey="errors" stroke={themeMode === 'dark' ? '#E4E4E7' : '#181818'} strokeWidth={1.8} fill="none" isAnimationActive={!reduceMotion} animationDuration={850} />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
@@ -1305,7 +1514,7 @@ export default function AiDashboardV2() {
             {overviewTab === 'alerts' && (
               <div className="ai-fade-up rounded-b-[26px] rounded-tr-[26px] bg-white p-6 shadow-[0_2px_14px_rgba(0,0,0,0.028)]">
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <div className="rounded-[22px] bg-[#F5F5F7]/70 p-5">
+                <div className="rounded-[22px] bg-[#F5F5F7] p-5">
                   <div className="mb-5 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF3EC] text-[#EA632C]">
@@ -1316,7 +1525,7 @@ export default function AiDashboardV2() {
                         <p className="text-[11px] text-[#7A7D85]">Real-time intrusion &amp; health watch</p>
                       </div>
                     </div>
-                    <span className="rounded-full bg-[#FFF3EC] px-3 py-1 font-mono text-[11px] font-medium text-[#EA632C]">
+                    <span className="rounded-full bg-[#FFF3EC] px-3 py-1 tabular-nums text-[11px] font-medium text-[#EA632C]">
                       {openSecurityAlerts} active
                     </span>
                   </div>
@@ -1378,7 +1587,7 @@ export default function AiDashboardV2() {
                     ))}
                   </div>
                 </div>
-                <div className="rounded-[22px] bg-[#F5F5F7]/70 p-5">
+                <div className="rounded-[22px] bg-[#F5F5F7] p-5">
                   <div className="mb-5 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#181818] text-white">
@@ -1404,7 +1613,7 @@ export default function AiDashboardV2() {
                       <div key={j.id} className="flex items-center justify-between gap-2 rounded-2xl bg-[#F7F7F9] px-4 py-3.5 text-xs transition-colors hover:bg-[#EFEFF2]">
                         <div className="min-w-0">
                           <div className="truncate font-medium text-[#181818]">{j.jobName}</div>
-                          <div className="truncate font-mono text-[10.5px] text-[#7A7D85]">{j.siteName}</div>
+                          <div className="truncate tabular-nums text-[10.5px] text-[#7A7D85]">{j.siteName}</div>
                         </div>
                         {j.status === 'failed' ? (
                           <button
@@ -1442,7 +1651,13 @@ export default function AiDashboardV2() {
 
                   {/* 3-segment proportional horizontal bar */}
                   <div className="mt-4 flex h-3 w-full gap-1.5">
-                    <div className="h-3 rounded-full bg-[#181818]" style={{ width: `${Math.max(6, 100 - dbPct)}%` }} />
+                    <div
+                      className="h-3 rounded-full"
+                      style={{
+                        width: `${Math.max(6, 100 - dbPct)}%`,
+                        backgroundColor: themeMode === 'dark' ? '#A1A1AA' : '#181818',
+                      }}
+                    />
                     <div className="h-3 rounded-full bg-[#34A877]" style={{ width: `${Math.max(14, Math.round(dbPct * 0.22))}%` }} />
                     <div
                       className="h-3 flex-1 rounded-full"
@@ -1457,8 +1672,8 @@ export default function AiDashboardV2() {
                         label: 'Inactive / Legacy',
                         val: `${stats.inactiveCount} sites`,
                         sub: `${100 - activePct}% of fleet`,
-                        dot: '#181818',
-                        stroke: '#181818',
+                        dot: themeMode === 'dark' ? '#D4D4D8' : '#181818',
+                        stroke: themeMode === 'dark' ? '#D4D4D8' : '#181818',
                         fillId: 'repDark',
                         path: 'M0,44 C35,34 65,28 110,24 C155,20 190,12 240,12',
                         area: 'M0,44 C35,34 65,28 110,24 C155,20 190,12 240,12 L240,56 L0,56 Z',
@@ -1591,21 +1806,49 @@ export default function AiDashboardV2() {
                 className="ai-card-in rounded-[24px] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] xl:col-span-6"
                 style={{ animationDelay: '280ms' }}
               >
-                <div className="mb-4 flex items-center justify-between">
+                <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <h2 className="text-[16px] font-medium text-[#181818]">Deployment Overview</h2>
-                    <p className="text-[12px] text-[#7A7D85]">Monthly rollouts &amp; synced content volume</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                      <span className="text-[26px] font-medium leading-none tracking-[-0.03em] text-[#181818] tabular-nums">
+                        {MONTHLY_CAPS.find((b) => b.m === selectedMonth)?.tag || '76.3k'}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F7] px-2.5 py-0.5 text-[11px]">
+                        <span
+                          className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-[8px] text-white"
+                          style={{ backgroundColor: currentAccent.color }}
+                        >
+                          ↗
+                        </span>
+                        <span className="font-medium" style={{ color: currentAccent.color }}>+12.4%</span>
+                        <span className="text-[#7A7D85]">vs Last Month</span>
+                      </span>
+                    </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigate('versions')}
-                    className="text-xs font-medium text-[#EA632C] hover:underline"
+                    className="rounded-full bg-[#F5F5F7] px-3 py-1.5 text-[11.5px] font-medium text-[#181818] hover:bg-[#EAEAEF]"
                   >
-                    View all →
+                    This Year ▾
                   </button>
                 </div>
 
-                <div className="grid grid-cols-12 items-end gap-2 pt-4">
+                <div className="relative pt-4">
+                  {/* Faint solid horizontal gridlines */}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-6 top-6 flex flex-col justify-between">
+                    {[0, 1, 2, 3].map((li) => (
+                      <div
+                        key={li}
+                        className="h-px w-full"
+                        style={{
+                          backgroundColor:
+                            themeMode === 'dark' ? 'rgba(255,255,255,0.06)' : '#EFEFF1',
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <div className="relative grid grid-cols-12 items-end gap-2">
                   {MONTHLY_CAPS.map((bar, barIdx) => {
                     const isSel = selectedMonth === bar.m;
                     return (
@@ -1617,7 +1860,7 @@ export default function AiDashboardV2() {
                       >
                         <div className="relative flex h-[155px] w-full flex-col items-center justify-end">
                           {isSel && (
-                            <span className="mb-1 font-mono text-[10px] font-semibold text-[#EA632C]">
+                            <span className="mb-1 tabular-nums text-[10px] font-semibold text-[#EA632C]">
                               {bar.tag}
                             </span>
                           )}
@@ -1627,22 +1870,29 @@ export default function AiDashboardV2() {
                               height: `${bar.v}%`,
                               animationDelay: `${barIdx * 40}ms`,
                               background: isSel
-                                ? `linear-gradient(180deg, color-mix(in srgb, ${currentAccent.color} 32%, transparent) 0%, transparent 100%)`
+                                ? `linear-gradient(180deg, color-mix(in srgb, ${currentAccent.color} 42%, transparent) 0%, transparent 100%)`
+                                : themeMode === 'dark'
+                                ? 'linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.02) 100%)'
                                 : 'linear-gradient(180deg, rgba(24,24,24,0.09) 0%, rgba(24,24,24,0.01) 100%)',
-                              borderTop: isSel ? `3px solid ${currentAccent.color}` : '3px solid #D4D4D8',
+                              borderTop: isSel
+                                ? `3px solid ${currentAccent.color}`
+                                : themeMode === 'dark'
+                                ? '3px solid #52525B'
+                                : '3px solid #D4D4D8',
                             }}
                           />
                         </div>
-                        <span
-                          className={`text-[10.5px] transition-colors ${
-                            isSel ? 'font-semibold text-[#181818]' : 'text-[#8E9299] group-hover:text-[#181818]'
-                          }`}
-                        >
-                          {bar.m}
-                        </span>
-                      </button>
-                    );
-                  })}
+                          <span
+                            className={`text-[10.5px] transition-colors ${
+                              isSel ? 'font-semibold text-[#181818]' : 'text-[#8E9299] group-hover:text-[#181818]'
+                            }`}
+                          >
+                            {bar.m}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
@@ -1653,7 +1903,7 @@ export default function AiDashboardV2() {
               >
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#181818]">
+                    <span className="ai-keep-white flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#181818]">
                       <Layers className="h-4 w-4" />
                     </span>
                     <div>
@@ -1664,7 +1914,7 @@ export default function AiDashboardV2() {
                   <button
                     type="button"
                     onClick={() => navigate('migrations')}
-                    className="rounded-full bg-white px-4 py-1.5 text-[11.5px] font-medium text-[#181818] hover:bg-[#EFEFEF]"
+                    className="ai-keep-white rounded-full bg-white px-4 py-1.5 text-[11.5px] font-medium text-[#181818] hover:bg-[#EFEFEF]"
                   >
                     + Run Check
                   </button>
@@ -1679,7 +1929,7 @@ export default function AiDashboardV2() {
                     <div key={g.label} className="rounded-2xl bg-[#262629] px-4 py-3.5">
                       <div className="mb-2 flex items-center justify-between text-xs">
                         <span className="font-medium text-white">{g.label}</span>
-                        <span className="font-mono text-[11px] text-white/80">
+                        <span className="tabular-nums text-[11px] text-white/80">
                           {g.val} · <span className="font-semibold text-white">{g.pct}%</span>
                         </span>
                       </div>
@@ -1723,20 +1973,16 @@ export default function AiDashboardV2() {
                       </span>
                     </div>
                   </div>
-                  <div className="inline-flex rounded-full bg-[#F2F2F3] p-0.5">
-                    {(['6M', '12M'] as const).map((r) => (
-                      <button
-                        key={r}
-                        type="button"
-                        onClick={() => setRangeFlow(r)}
-                        className={`rounded-full px-3 py-1 text-[11px] font-medium ${
-                          rangeFlow === r ? 'bg-white text-[#181818] shadow-sm' : 'text-[#7A7D85]'
-                        }`}
-                      >
-                        {r}
-                      </button>
-                    ))}
-                  </div>
+                  <SlidingPillGroup
+                    options={[
+                      { id: '6M', label: '6M' },
+                      { id: '12M', label: '12M' },
+                    ]}
+                    value={rangeFlow}
+                    onChange={setRangeFlow}
+                    reduceMotion={reduceMotion}
+                    tone="white"
+                  />
                 </div>
 
                 <div className="mb-4 grid grid-cols-3 gap-3">
@@ -1766,19 +2012,19 @@ export default function AiDashboardV2() {
                           <stop offset="100%" stopColor={currentAccent.color} stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#EFEFF1" vertical={false} />
+                      <CartesianGrid stroke={themeMode === 'dark' ? 'rgba(255,255,255,0.06)' : '#EFEFF1'} vertical={false} />
                       <XAxis dataKey="m" stroke="#8E9299" fontSize={11} tickLine={false} axisLine={false} />
                       <YAxis stroke="#8E9299" fontSize={11} tickLine={false} axisLine={false} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#FFFFFF',
-                          borderColor: '#ECECEE',
+                          backgroundColor: themeMode === 'dark' ? '#161618' : '#FFFFFF',
+                          borderColor: themeMode === 'dark' ? '#2c2c32' : '#ECECEE',
                           borderRadius: '14px',
                           fontSize: '12px',
                         }}
                       />
-                      <Area type="monotone" dataKey="req" stroke={currentAccent.color} strokeWidth={2.2} fill="url(#aiOrangeArea)" isAnimationActive={!reduceMotion} animationDuration={850} />
-                      <Area type="monotone" dataKey="err" stroke="#181818" strokeWidth={1.8} fill="none" isAnimationActive={!reduceMotion} animationDuration={850} />
+                      <Area type="monotone" dataKey="req" stroke={currentAccent.color} strokeWidth={2.2} fill="url(#aiOrangeArea)" isAnimationActive={false} />
+                      <Area type="monotone" dataKey="err" stroke={themeMode === 'dark' ? '#E4E4E7' : '#181818'} strokeWidth={1.8} fill="none" isAnimationActive={false} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -1821,11 +2067,11 @@ export default function AiDashboardV2() {
                 <div className="space-y-2 text-xs">
                   {regionSplit.map((r) => (
                     <div key={r.name} className="flex items-center justify-between">
-                      <span className="flex items-center gap-2 font-mono text-[11px] text-[#3F4146]">
+                      <span className="flex items-center gap-2 tabular-nums text-[11px] text-[#3F4146]">
                         <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: r.color }} />
                         {r.name}
                       </span>
-                      <span className="font-mono font-medium text-[#181818]">
+                      <span className="tabular-nums font-medium text-[#181818]">
                         {r.value} <span className="text-[#8E9299]">({r.pct}%)</span>
                       </span>
                     </div>
@@ -1838,7 +2084,7 @@ export default function AiDashboardV2() {
                 <div>
                   <div className="flex items-center justify-between">
                     <h2 className="text-[15.5px] font-semibold text-[#181818]">Quick Rollout</h2>
-                    <span className="rounded-full bg-[#F2F2F3] px-2 py-0.5 font-mono text-[10px] text-[#5E6068]">
+                    <span className="rounded-full bg-[#F2F2F3] px-2 py-0.5 tabular-nums text-[10px] text-[#5E6068]">
                       {MASTER_VERSION}
                     </span>
                   </div>
@@ -1875,7 +2121,7 @@ export default function AiDashboardV2() {
                         key={n}
                         type="button"
                         onClick={() => setQuickBatch(n)}
-                        className={`rounded-full py-1.5 font-mono text-[11px] font-medium ${
+                        className={`rounded-full py-1.5 tabular-nums text-[11px] font-medium ${
                           quickBatch === n ? 'bg-[#181818] text-white' : 'bg-[#F2F2F3] text-[#5E6068]'
                         }`}
                       >
@@ -1940,7 +2186,7 @@ export default function AiDashboardV2() {
                         </span>
                         <div className="min-w-0">
                           <div className="truncate font-medium text-[#181818]">{log.action}</div>
-                          <div className="truncate font-mono text-[10.5px] text-[#7A7D85]">{log.target}</div>
+                          <div className="truncate tabular-nums text-[10.5px] text-[#7A7D85]">{log.target}</div>
                         </div>
                       </div>
                       <div className="shrink-0 text-right">
@@ -1952,7 +2198,7 @@ export default function AiDashboardV2() {
                           />
                           {log.actor}
                         </div>
-                        <div className="font-mono text-[10px] text-[#8E9299]">{log.timestamp}</div>
+                        <div className="tabular-nums text-[10px] text-[#8E9299]">{log.timestamp}</div>
                       </div>
                     </div>
                   ))}
@@ -1964,7 +2210,7 @@ export default function AiDashboardV2() {
                 <div>
                   <div className="mb-4 flex items-center justify-between">
                     <h2 className="text-[15.5px] font-semibold text-[#181818]">Queue & Alerts</h2>
-                    <span className="rounded-full bg-[#E6F5EF] px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-[#2EA77B]">
+                    <span className="rounded-full bg-[#E6F5EF] px-2.5 py-0.5 tabular-nums text-[10.5px] font-medium text-[#2EA77B]">
                       {failedJobsCount + migFailed} open
                     </span>
                   </div>
@@ -1999,7 +2245,7 @@ export default function AiDashboardV2() {
                   <div className="mt-4 rounded-2xl bg-[#F5F5F7] p-3.5">
                     <div className="mb-1.5 flex items-center justify-between text-[11px]">
                       <span className="font-medium text-[#181818]">Latest Migration</span>
-                      <span className="font-mono text-[#EA632C]">{migDone}/{latestMig.results.length}</span>
+                      <span className="tabular-nums text-[#EA632C]">{migDone}/{latestMig.results.length}</span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-[#E4E4E7]">
                       <div className="h-1.5 rounded-full bg-[#EA632C]" style={{ width: `${migPct}%` }} />
@@ -2031,20 +2277,21 @@ export default function AiDashboardV2() {
                         dataKey="v"
                         innerRadius={44}
                         outerRadius={56}
-                        startAngle={90}
-                        endAngle={-270}
+                        startAngle={225}
+                        endAngle={-45}
                         stroke="none"
-                        cornerRadius={6}
-                        isAnimationActive={!reduceMotion} animationDuration={850}
+                        cornerRadius={8}
+                        isAnimationActive={false}
                       >
                         <Cell fill={currentAccent.color} />
-                        <Cell fill="#F2F2F3" />
+                        <Cell fill={themeMode === 'dark' ? '#27272A' : '#F2F2F3'} />
                       </Pie>
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
                     <span className="text-[9.5px] text-[#7A7D85]">Score</span>
                     <span className="text-xl font-semibold leading-none text-[#181818]">{overallPct}%</span>
+                    <span className="mt-0.5 text-[9px] text-[#8E9299]">{stats.activeCount} of {stats.total}</span>
                   </div>
                 </div>
                 <div className="space-y-2 text-[11px]">
@@ -2057,7 +2304,7 @@ export default function AiDashboardV2() {
                     <div key={b.label}>
                       <div className="mb-1 flex justify-between text-[#5E6068]">
                         <span>{b.label}</span>
-                        <span className="font-mono text-[#181818]">{b.pct}%</span>
+                        <span className="tabular-nums text-[#181818]">{b.pct}%</span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-[#F2F2F3]">
                         <div className="h-1.5 rounded-full" style={{ width: `${b.pct}%`, backgroundColor: b.color }} />
@@ -2070,40 +2317,64 @@ export default function AiDashboardV2() {
 
             {/* ROW 4 — FULL-WIDTH 52×7 ORANGE ACTIVITY HEATMAP */}
             <div className="rounded-[26px] bg-white shadow-[0_2px_14px_rgba(0,0,0,0.028)] transition-all duration-300 hover:shadow-[0_14px_34px_-18px_rgba(24,24,24,0.13)] p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <h2 className="text-[15.5px] font-semibold text-[#181818]">Platform Activity</h2>
-                  <p className="text-[11.5px] text-[#7A7D85]">Deployments, backups, and migration events over 52 weeks</p>
+                  <p className="text-[11.5px] text-[#7A7D85]">Every day of the last 52 weeks across all {stats.total} websites</p>
                 </div>
-                <div className="flex items-center gap-4 text-[11px] text-[#7A7D85]">
-                  <span>Daily avg: <strong className="font-mono text-[#181818]">48 sites</strong></span>
-                  <span>Uptime: <strong className="font-mono text-[#2EA77B]">99.98%</strong></span>
-                  <span className="inline-flex items-center gap-1">
-                    Less
-                    {[0, 1, 2, 3, 4].map((l) => (
-                      <span key={l} className="h-2.5 w-2.5 rounded-[3px]" style={{ backgroundColor: heatBg(l, currentAccent.color) }} />
-                    ))}
-                    More
-                  </span>
+                <div className="flex items-center gap-6 text-right">
+                  <div>
+                    <div className="text-[10.5px] text-[#7A7D85]">Daily avg</div>
+                    <div className="text-[14px] font-semibold text-[#181818] tabular-nums">{stats.activeCount} sites</div>
+                  </div>
+                  <div>
+                    <div className="text-[10.5px] text-[#7A7D85]">Uptime</div>
+                    <div className="text-[14px] font-semibold text-[#2EA77B] tabular-nums">99.98%</div>
+                  </div>
+                  <div>
+                    <div className="text-[10.5px] text-[#7A7D85]">Clean days</div>
+                    <div className="text-[14px] font-semibold text-[#181818] tabular-nums">342</div>
+                  </div>
                 </div>
               </div>
               <div className="overflow-x-auto">
-                <div className="min-w-[680px] space-y-1">
-                  {HEATMAP_52.map((row, ri) => (
-                    <div key={ri} className="grid grid-cols-[repeat(52,minmax(0,1fr))] gap-1">
-                      {row.map((val, ci) => (
-                        <div
-                          key={ci}
-                          title={`Week ${ci + 1}, Day ${ri + 1} · ${val === 0 ? 'No' : val * 3} fleet events`}
-                          className="ai-tile-pop aspect-square rounded-[3px] transition-transform hover:scale-125"
-                          style={{
-                            animationDelay: `${Math.min(600, ci * 10 + ri * 18)}ms`,
-                            backgroundColor: heatBg(val, currentAccent.color),
-                          }}
-                        />
+                <div className="min-w-[700px]">
+                  <div className="mb-1.5 grid grid-cols-[28px_repeat(12,minmax(0,1fr))] text-[10px] text-[#8E9299]">
+                    <span />
+                    {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((mo) => (
+                      <span key={mo}>{mo}</span>
+                    ))}
+                  </div>
+                  <div className="space-y-1">
+                    {HEATMAP_52.map((row, ri) => (
+                      <div key={ri} className="grid grid-cols-[28px_repeat(52,minmax(0,1fr))] items-center gap-1">
+                        <span className="text-[9.5px] text-[#8E9299]">
+                          {ri === 0 ? 'Mon' : ri === 2 ? 'Wed' : ri === 4 ? 'Fri' : ri === 6 ? 'Sun' : ''}
+                        </span>
+                        {row.map((val, ci) => (
+                          <div
+                            key={ci}
+                            title={`Week ${ci + 1}, Day ${ri + 1} · ${val === 0 ? 'No' : val * 3} fleet events`}
+                            className="ai-tile-pop aspect-square rounded-[3px] transition-transform hover:scale-125"
+                            style={{
+                              animationDelay: `${Math.min(600, ci * 10 + ri * 18)}ms`,
+                              backgroundColor: heatBg(val, currentAccent.color, themeMode === 'dark'),
+                            }}
+                          />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8E9299]">
+                    <span>Hover any day to inspect fleet events</span>
+                    <span className="inline-flex items-center gap-1">
+                      Less
+                      {[0, 1, 2, 3, 4].map((l) => (
+                        <span key={l} className="h-2.5 w-2.5 rounded-[3px]" style={{ backgroundColor: heatBg(l, currentAccent.color, themeMode === 'dark') }} />
                       ))}
-                    </div>
-                  ))}
+                      More
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2181,37 +2452,17 @@ export default function AiDashboardV2() {
                     className="h-10 w-full rounded-full border border-[#EAEAEF] bg-white pl-9 pr-4 text-[12.5px] outline-none focus:border-[#181818]"
                   />
                 </div>
-                <div className="flex flex-wrap items-center gap-1 rounded-full bg-[#F5F5F7] p-1">
-                  {(
-                    [
-                      { id: 'all', label: 'All', count: websites.length },
-                      { id: 'active', label: 'Active', count: stats.activeCount },
-                      { id: 'inactive', label: 'Inactive', count: stats.inactiveCount },
-                      { id: 'pending', label: 'Pending', count: pendingDnsCount },
-                    ] as const
-                  ).map((f) => {
-                    const sel = siteStatusFilter === f.id;
-                    return (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => setSiteStatusFilter(f.id)}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-all ${
-                          sel ? 'bg-[#181818] text-white' : 'text-[#5E6068] hover:text-[#181818]'
-                        }`}
-                      >
-                        <span>{f.label}</span>
-                        <span
-                          className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
-                            sel ? 'bg-white/20 text-white' : 'bg-white text-[#7A7D85]'
-                          }`}
-                        >
-                          {f.count}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <SlidingPillGroup
+                  options={[
+                    { id: 'all', label: 'All', count: websites.length },
+                    { id: 'active', label: 'Active', count: stats.activeCount },
+                    { id: 'inactive', label: 'Inactive', count: stats.inactiveCount },
+                    { id: 'pending', label: 'Pending', count: pendingDnsCount },
+                  ]}
+                  value={siteStatusFilter}
+                  onChange={setSiteStatusFilter}
+                  reduceMotion={reduceMotion}
+                />
                 <div className="relative">
                   <select
                     value={regionFilter}
@@ -2231,31 +2482,29 @@ export default function AiDashboardV2() {
 
             <div className="overflow-hidden rounded-[26px] bg-white shadow-[0_2px_14px_rgba(0,0,0,0.028)] transition-all duration-300 hover:shadow-[0_14px_34px_-18px_rgba(24,24,24,0.13)]">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#ECECEE] bg-[#F8F8FA] text-[10.5px] uppercase tracking-wider text-[#7A7D85]">
+                <table className="w-full text-left">
+                  <thead className="border-b border-[#EFEFF1] bg-white text-[11.5px] font-medium text-[#8E9299]">
                     <tr>
-                      <th className="px-5 py-3">Website</th>
-                      <th className="px-4 py-3">Domain</th>
-                      <th className="px-4 py-3">Region / Plan</th>
-                      <th className="px-4 py-3">Version</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-5 py-3 text-right">Actions</th>
+                      <th className="px-6 py-4 font-medium">Website <span className="ml-0.5 text-[10px] opacity-70">↑↓</span></th>
+                      <th className="px-4 py-4 text-[11px] font-medium uppercase tracking-[0.04em]">Domain</th>
+                      <th className="px-4 py-4 text-[11px] font-medium uppercase tracking-[0.04em]">Region · Plan</th>
+                      <th className="px-4 py-4 text-[11px] font-medium uppercase tracking-[0.04em]">Status</th>
+                      <th className="px-4 py-4 text-right font-medium">Version <span className="ml-0.5 text-[10px] opacity-70">↑↓</span></th>
+                      <th className="px-6 py-4 text-right text-[11px] font-medium uppercase tracking-[0.04em]">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F0F0F2]">
+                  <tbody className="divide-y divide-[#F2F2F4]">
                     {filteredSites.map((s) => (
-                      <tr key={s.id} className="hover:bg-[#FAFAFB]">
-                        <td className="px-5 py-3">
-                          <div className="font-medium text-[#181818]">{s.name}</div>
-                          <div className="font-mono text-[10px] text-[#8E9299]">{s.dbName}</div>
+                      <tr key={s.id} className="transition-colors hover:bg-[#FAFAFB]">
+                        <td className="px-6 py-4">
+                          <div className="text-[13.5px] font-medium text-[#181818]">{s.name}</div>
+                          <div className="mt-0.5 text-[12px] text-[#8E9299]">{s.dbName}</div>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-[#5E6068]">{s.domain}</td>
-                        <td className="whitespace-nowrap px-4 py-3">
-                          <div className="font-mono text-[11px] text-[#3F4146]">{s.region}</div>
-                          <div className="text-[10px] text-[#8E9299]">{s.plan}</div>
+                        <td className="whitespace-nowrap px-4 py-4 text-[13px] text-[#5E6068]">{s.domain}</td>
+                        <td className="whitespace-nowrap px-4 py-4 text-[13px] text-[#7A7D85] tabular-nums">
+                          {s.region} · {s.plan}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-[#EA632C]">{s.version}</td>
-                        <td className="whitespace-nowrap px-4 py-3">
+                        <td className="whitespace-nowrap px-4 py-4">
                           <button
                             type="button"
                             onClick={() => {
@@ -2264,15 +2513,24 @@ export default function AiDashboardV2() {
                               );
                               notify(`Toggled ${s.name}`);
                             }}
-                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                              s.status === 'active' ? 'bg-[#E6F5EF] text-[#2EA77B]' : 'bg-[#F2F2F3] text-[#5E6068]'
-                            }`}
+                            className="inline-flex items-center gap-2 text-[13px] font-normal text-[#3F4146] transition-opacity hover:opacity-75"
                           >
-                            <span className={`h-1.5 w-1.5 rounded-full ${s.status === 'active' ? 'bg-[#2EA77B]' : 'bg-[#8E9299]'}`} />
-                            {s.status}
+                            <span
+                              className={`h-[7px] w-[7px] rounded-full ${
+                                s.status === 'active' ? 'bg-[#16A34A]' : 'bg-[#9CA3AF]'
+                              }`}
+                            />
+                            <span className="capitalize">{s.status}</span>
                           </button>
                         </td>
-                        <td className="whitespace-nowrap px-5 py-3 text-right">
+                        <td
+                          className={`whitespace-nowrap px-4 py-4 text-right text-[13.5px] font-semibold tabular-nums ${
+                            s.version === MASTER_VERSION ? 'text-[#16A34A]' : 'text-[#181818]'
+                          }`}
+                        >
+                          {s.version}
+                        </td>
+                        <td className="whitespace-nowrap px-6 py-4 text-right">
                           <button
                             type="button"
                             onClick={() => {
@@ -2283,7 +2541,7 @@ export default function AiDashboardV2() {
                               setEditPlan(s.plan);
                               setEditOwner(s.ownerEmail);
                             }}
-                            className="mr-1.5 rounded-full bg-[#F2F2F3] px-3 py-1 text-[11px] font-medium text-[#181818] hover:bg-[#181818] hover:text-white"
+                            className="mr-1.5 rounded-full bg-[#F5F5F7] px-3 py-1 text-[11.5px] font-medium text-[#181818] hover:bg-[#181818] hover:text-white"
                           >
                             Edit
                           </button>
@@ -2326,20 +2584,17 @@ export default function AiDashboardV2() {
                       className="h-10 rounded-full border border-[#EAEAEF] bg-white pl-9 pr-4 text-[12.5px] outline-none focus:border-[#EA632C]"
                     />
                   </div>
-                  <div className="flex items-center gap-1 rounded-full bg-[#F5F5F7] p-1">
-                    {(['all', 'healthy', 'warning', 'critical'] as const).map((hf) => (
-                      <button
-                        key={hf}
-                        type="button"
-                        onClick={() => setDbFilter(hf)}
-                        className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium capitalize transition-all ${
-                          dbFilter === hf ? 'bg-[#181818] text-white' : 'text-[#5E6068] hover:text-[#181818]'
-                        }`}
-                      >
-                        {hf}
-                      </button>
-                    ))}
-                  </div>
+                  <SlidingPillGroup
+                    options={[
+                      { id: 'all', label: 'All' },
+                      { id: 'healthy', label: 'Healthy' },
+                      { id: 'warning', label: 'Warning' },
+                      { id: 'critical', label: 'Critical' },
+                    ]}
+                    value={dbFilter}
+                    onChange={setDbFilter}
+                    reduceMotion={reduceMotion}
+                  />
                 </div>
               </div>
               <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -2376,7 +2631,7 @@ export default function AiDashboardV2() {
               {(showAllDbs ? filteredDbs : filteredDbs.slice(0, 12)).map((s) => (
                 <div key={s.id} className="rounded-[26px] bg-white shadow-[0_2px_14px_rgba(0,0,0,0.028)] transition-all duration-300 hover:shadow-[0_14px_34px_-18px_rgba(24,24,24,0.13)] p-5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-medium text-[#EA632C]">{s.dbName}</span>
+                    <span className="tabular-nums text-xs font-medium text-[#EA632C]">{s.dbName}</span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-medium ${
                         s.dbHealth === 'healthy'
@@ -2390,7 +2645,7 @@ export default function AiDashboardV2() {
                     </span>
                   </div>
                   <div className="mt-1 text-sm font-semibold text-[#181818]">{s.name}</div>
-                  <div className="mt-3 flex justify-between font-mono text-[11px] text-[#7A7D85]">
+                  <div className="mt-3 flex justify-between tabular-nums text-[11px] text-[#7A7D85]">
                     <span>{s.dbEngine}</span>
                     <span>
                       {s.dbStorageGb}/{s.dbQuotaGb} GB
@@ -2444,9 +2699,9 @@ export default function AiDashboardV2() {
               <div className="divide-y divide-[#F0F0F2] text-xs">
                 {backups.slice(0, 6).map((b) => (
                   <div key={b.id} className="flex items-center justify-between py-2.5">
-                    <span className="font-mono text-[#EA632C]">{b.id}</span>
+                    <span className="tabular-nums text-[#EA632C]">{b.id}</span>
                     <span className="text-[#181818]">{b.siteName}</span>
-                    <span className="font-mono text-[#7A7D85]">{(b.sizeMb / 1024).toFixed(2)} GB</span>
+                    <span className="tabular-nums text-[#7A7D85]">{(b.sizeMb / 1024).toFixed(2)} GB</span>
                     <button
                       type="button"
                       onClick={() => notify(`Restore started for ${b.dbName}`)}
@@ -2489,7 +2744,7 @@ export default function AiDashboardV2() {
                   </span>
                   <div>
                     <div className="text-[11.5px] text-[#7A7D85]">Master Version</div>
-                    <div className="font-mono text-[20px] font-medium leading-tight text-[#181818]">{MASTER_VERSION}</div>
+                    <div className="tabular-nums text-[20px] font-medium leading-tight text-[#181818]">{MASTER_VERSION}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3.5 rounded-[20px] bg-[#F5F5F7] p-4">
@@ -2516,13 +2771,13 @@ export default function AiDashboardV2() {
               {releases.map((rel) => (
                 <div key={rel.id} className="rounded-[26px] bg-white shadow-[0_2px_14px_rgba(0,0,0,0.028)] transition-all duration-300 hover:shadow-[0_14px_34px_-18px_rgba(24,24,24,0.13)] p-5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-sm font-semibold text-[#EA632C]">{rel.version}</span>
+                    <span className="tabular-nums text-sm font-semibold text-[#EA632C]">{rel.version}</span>
                     <span className="rounded-full bg-[#F5F5F7] px-2.5 py-0.5 text-[10.5px] font-medium text-[#5E6068]">
                       {rel.channel}
                     </span>
                   </div>
                   <div className="mt-1.5 text-sm font-medium text-[#181818]">{rel.title}</div>
-                  <div className="mt-2 font-mono text-[10.5px] text-[#8E9299]">
+                  <div className="mt-2 tabular-nums text-[10.5px] text-[#8E9299]">
                     commit {rel.commitHash} · {rel.version === MASTER_VERSION ? stats.synced : rel.sitesCount} sites
                   </div>
                 </div>
@@ -2588,7 +2843,7 @@ export default function AiDashboardV2() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <div className="text-sm font-semibold text-[#181818]">{mig.name}</div>
-                      <div className="font-mono text-[11px] text-[#7A7D85]">
+                      <div className="tabular-nums text-[11px] text-[#7A7D85]">
                         {mig.filename} · {done}/{mig.results.length} complete
                       </div>
                     </div>
@@ -2750,7 +3005,7 @@ export default function AiDashboardV2() {
               {admins.map((a) => (
                 <div key={a.id} className="flex items-center justify-between border-b border-[#F0F0F2] pb-2 last:border-0 last:pb-0">
                   <span className="font-medium text-[#181818]">{a.name}</span>
-                  <span className="font-mono text-[#7A7D85]">{a.email}</span>
+                  <span className="tabular-nums text-[#7A7D85]">{a.email}</span>
                   <span className="rounded-full bg-[#F5F5F7] px-2.5 py-0.5 text-[10.5px]">{a.role}</span>
                 </div>
               ))}
@@ -2817,8 +3072,8 @@ export default function AiDashboardV2() {
                 <div className="text-sm font-semibold text-[#181818]">API Errors</div>
                 {INITIAL_API_ERRORS.map((e) => (
                   <div key={e.id} className="flex items-center justify-between rounded-xl bg-[#F8F8FA] px-3 py-2 text-xs">
-                    <span className="font-mono text-[#181818]">{e.endpoint}</span>
-                    <span className="rounded-full bg-[#FDEBEC] px-2 py-0.5 font-mono text-[10px] text-[#DC4C4C]">{e.statusCode}</span>
+                    <span className="tabular-nums text-[#181818]">{e.endpoint}</span>
+                    <span className="rounded-full bg-[#FDEBEC] px-2 py-0.5 tabular-nums text-[10px] text-[#DC4C4C]">{e.statusCode}</span>
                   </div>
                 ))}
               </div>
@@ -2826,7 +3081,7 @@ export default function AiDashboardV2() {
                 <div className="text-sm font-semibold text-[#181818]">Failed Jobs</div>
                 {jobs.map((j) => (
                   <div key={j.id} className="flex items-center justify-between rounded-xl bg-[#F8F8FA] px-3 py-2 text-xs">
-                    <span className="font-mono text-[#181818]">{j.jobName}</span>
+                    <span className="tabular-nums text-[#181818]">{j.jobName}</span>
                     {j.status === 'failed' ? (
                       <button
                         type="button"
@@ -2851,7 +3106,7 @@ export default function AiDashboardV2() {
                       key={lvl}
                       type="button"
                       onClick={() => setLogLevel(lvl)}
-                      className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] ${
+                      className={`rounded-full px-2.5 py-0.5 tabular-nums text-[10px] ${
                         logLevel === lvl ? 'bg-[#EA632C] text-white' : 'text-white/60'
                       }`}
                     >
@@ -2971,7 +3226,7 @@ export default function AiDashboardV2() {
                 value={formDomain}
                 onChange={(e) => setFormDomain(e.target.value)}
                 placeholder="Domain (e.g. nova-press.io)"
-                className="h-10 w-full rounded-xl border border-[#ECECEE] bg-[#F8F8FA] px-3.5 font-mono text-xs outline-none focus:border-[#EA632C]"
+                className="h-10 w-full rounded-xl border border-[#ECECEE] bg-[#F8F8FA] px-3.5 tabular-nums text-xs outline-none focus:border-[#EA632C]"
               />
               <div className="grid grid-cols-3 gap-2">
                 <select value={formRegion} onChange={(e) => setFormRegion(e.target.value as RegionCode)} className="h-9 rounded-xl border border-[#ECECEE] bg-[#F8F8FA] px-2 text-xs">
@@ -3024,7 +3279,7 @@ export default function AiDashboardV2() {
                   required
                   value={editDomain}
                   onChange={(e) => setEditDomain(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-[#ECECEE] bg-[#F8F8FA] px-3.5 font-mono text-xs outline-none focus:border-[#EA632C]"
+                  className="h-10 w-full rounded-xl border border-[#ECECEE] bg-[#F8F8FA] px-3.5 tabular-nums text-xs outline-none focus:border-[#EA632C]"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -3053,7 +3308,7 @@ export default function AiDashboardV2() {
                   required
                   value={editOwner}
                   onChange={(e) => setEditOwner(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-[#ECECEE] bg-[#F8F8FA] px-3.5 font-mono text-xs outline-none focus:border-[#EA632C]"
+                  className="h-10 w-full rounded-xl border border-[#ECECEE] bg-[#F8F8FA] px-3.5 tabular-nums text-xs outline-none focus:border-[#EA632C]"
                 />
               </div>
               <button type="submit" className="h-10 w-full rounded-full bg-[#EA632C] text-xs font-medium text-white hover:bg-[#D95520]">
