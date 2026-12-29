@@ -29,6 +29,7 @@ import {
   Globe,
   Layers,
   LayoutGrid,
+  Menu,
   Plus,
   Radio,
   RotateCw,
@@ -297,8 +298,9 @@ export default function AiDashboardV2() {
   const [tabThumb, setTabThumb] = useState({ left: 0, width: 96 });
   const navBarRef = useRef<HTMLElement>(null);
   const navBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [navThumb, setNavThumb] = useState({ left: 4, width: 96 });
-  const [navChipRects, setNavChipRects] = useState<Array<{ id: string; left: number; width: number }>>([]);
+  const [navThumb, setNavThumb] = useState({ top: 0, height: 42 });
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const currentPeriod = PERIOD_OPTIONS.find((p) => p.id === periodId) ?? PERIOD_OPTIONS[1];
   const currentLang = LANG_OPTIONS.find((l) => l.code === langCode) ?? LANG_OPTIONS[0];
   const currentAccent = ACCENT_OPTIONS.find((a) => a.id === accentId) ?? ACCENT_OPTIONS[0];
@@ -465,24 +467,19 @@ export default function AiDashboardV2() {
     const updateNavThumb = () => {
       const btn = navBtnRefs.current[active];
       if (btn && navBarRef.current) {
-        setNavThumb({ left: btn.offsetLeft, width: btn.offsetWidth });
+        setNavThumb({ top: btn.offsetTop, height: btn.offsetHeight });
       }
-      const rects = NAV_PILLS.map((item) => {
-        const el = navBtnRefs.current[item.id];
-        return el ? { id: item.id, left: el.offsetLeft, width: el.offsetWidth } : null;
-      }).filter((r): r is { id: NavSection; left: number; width: number } => r !== null);
-      setNavChipRects(rects);
     };
     updateNavThumb();
     const t1 = window.setTimeout(updateNavThumb, 60);
-    const t2 = window.setTimeout(updateNavThumb, 320);
+    const t2 = window.setTimeout(updateNavThumb, 440);
     window.addEventListener('resize', updateNavThumb);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       window.removeEventListener('resize', updateNavThumb);
     };
-  }, [active, introKey]);
+  }, [active, introKey, sidebarCollapsed]);
 
   const activePct = Math.round((stats.activeCount / Math.max(1, stats.total)) * 100);
   const dbPct = Math.round((stats.healthyDbs / Math.max(1, stats.total)) * 100);
@@ -623,6 +620,7 @@ export default function AiDashboardV2() {
 
   const navigate = (sec: NavSection) => {
     setActive(sec);
+    setMobileNavOpen(false);
     window.scrollTo({ top: 0 });
   };
 
@@ -637,88 +635,334 @@ export default function AiDashboardV2() {
         ['--ai-accent-soft' as string]: currentAccent.soft,
       }}
     >
-      {/* FULL-WIDTH EDGE-TO-EDGE CONTAINER */}
-      <div key={introKey} className="w-full px-4 pt-4 sm:px-6 lg:px-8">
-        {/* TOP HEADER BAR — clean single-row on desktop, matching codexrui AI Dashboard v2 */}
-        <header className="mb-7 flex flex-wrap items-center justify-between gap-2.5 lg:flex-nowrap">
-          {/* Left: Solid Orange Circle Logo (popScale) + wordmark (left-to-right wipe) */}
-          <button
-            type="button"
-            onClick={() => navigate('overview')}
-            className="flex shrink-0 items-center gap-2"
-          >
-            <span
-              className="ai-pop-scale flex h-9 w-9 items-center justify-center rounded-full text-white"
-              style={{
-                backgroundColor: currentAccent.color,
-                boxShadow: `0 6px 16px -6px color-mix(in srgb, ${currentAccent.color} 55%, transparent)`,
-                animationDelay: '40ms',
-              }}
+      {/* CENTERED 1280px SIDEBAR + MAIN WORKSPACE SHELL */}
+      <div key={introKey} className="mx-auto flex w-full max-w-[1280px] gap-4 px-3 pt-3 sm:px-4 sm:pt-4 lg:px-5">
+        {/* MOBILE SLIDE-OVER SIDEBAR DRAWER */}
+        {mobileNavOpen && (
+          <div className="fixed inset-0 z-[95] lg:hidden" onClick={() => setMobileNavOpen(false)}>
+            <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" />
+            <aside
+              onClick={(e) => e.stopPropagation()}
+              className="ai-pop-in relative z-10 flex h-full w-[270px] flex-col justify-between bg-white p-4 shadow-2xl"
             >
-              <span className="text-[17px] font-bold leading-none">C</span>
-            </span>
-            <span
-              className="ai-wordmark-wipe text-[17px] font-semibold tracking-[-0.03em] text-[#181818] xl:text-[18px]"
-              style={{ animationDelay: '130ms' }}
-            >
-              contentflow
-            </span>
-          </button>
-
-          {/* Center: Original SEPARATE White Floating Pills (z-0) + Sliding Dark #181818 Thumb (z-10) + Transparent Crisp Labels (z-20) */}
-          <nav
-            ref={navBarRef}
-            aria-label="Primary navigation"
-            className="order-3 relative flex w-full min-w-0 items-center gap-1 overflow-x-auto pb-1 lg:order-2 lg:w-auto lg:justify-center lg:overflow-visible lg:pb-0 xl:gap-1.5"
-          >
-            {/* Layer z-0: Individual white pill backgrounds — NEVER cover the sliding dark pill! */}
-            {navChipRects.map((chip) => (
-              <span
-                key={`chip-${chip.id}`}
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-1 top-0 z-0 rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.03)] lg:bottom-0"
-                style={{ left: chip.left, width: chip.width }}
-              />
-            ))}
-            {/* Layer z-10: Sliding Dark Pill Thumb (glides smoothly ABOVE white pills, BELOW text labels) */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-1 top-0 z-10 rounded-full bg-[#181818] shadow-[0_6px_16px_-8px_rgba(24,24,24,0.55)] will-change-[transform,width] lg:bottom-0"
-              style={{
-                left: 0,
-                transform: `translateX(${navThumb.left}px)`,
-                width: `${navThumb.width}px`,
-                transition: reduceMotion
-                  ? 'none'
-                  : 'transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), width 0.44s cubic-bezier(0.22, 1, 0.36, 1)',
-              }}
-            />
-            {NAV_PILLS.map((item, navIdx) => {
-              const isAct = active === item.id;
-              return (
-                <button
-                  key={item.id}
-                  ref={(el) => {
-                    navBtnRefs.current[item.id] = el;
-                  }}
-                  type="button"
-                  onClick={() => navigate(item.id)}
-                  style={{ animationDelay: `${160 + navIdx * 40}ms` }}
-                  className={`ai-rv relative z-20 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-transparent px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-300 xl:gap-1.5 xl:px-3 xl:py-2 xl:text-[12px] ${
-                    isAct ? 'text-white' : 'text-[#4B4D54] hover:text-[#181818]'
-                  }`}
+              <div>
+                <div className="mb-6 flex items-center justify-between px-1">
+                  <button type="button" onClick={() => navigate('overview')} className="flex items-center gap-2.5">
+                    <span
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-white"
+                      style={{
+                        backgroundColor: currentAccent.color,
+                        boxShadow: `0 6px 16px -6px color-mix(in srgb, ${currentAccent.color} 55%, transparent)`,
+                      }}
+                    >
+                      <span className="text-[17px] font-bold leading-none">C</span>
+                    </span>
+                    <span className="text-[18px] font-semibold tracking-[-0.03em] text-[#181818]">contentflow</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Close menu"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F5F5F7] text-[#181818]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="space-y-1">
+                  {NAV_PILLS.map((item) => {
+                    const isAct = active === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => navigate(item.id)}
+                        className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-[13px] font-medium transition-colors ${
+                          isAct ? 'bg-[#181818] text-white' : 'text-[#4B4D54] hover:bg-[#F5F5F7] hover:text-[#181818]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-3">
+                          <span>{item.icon}</span>
+                          <span>{item.label}</span>
+                        </span>
+                        {item.id === 'websites' && (
+                          <span className={`rounded-full px-2 py-0.5 text-[10.5px] tabular-nums ${isAct ? 'bg-white/20 text-white' : 'bg-[#F5F5F7] text-[#7A7D85]'}`}>
+                            {stats.total}
+                          </span>
+                        )}
+                        {item.id === 'security' && openSecurityAlerts > 0 && (
+                          <span className="rounded-full px-2 py-0.5 text-[10.5px] font-medium text-white tabular-nums" style={{ backgroundColor: currentAccent.color }}>
+                            {openSecurityAlerts}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5 rounded-2xl bg-[#F5F5F7] p-3">
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11.5px] font-semibold text-white"
+                  style={{ backgroundColor: currentAccent.color }}
                 >
-                  <span className={`inline-flex items-center overflow-hidden transition-all duration-300 ${isAct ? 'mr-1 w-3.5 opacity-100' : 'w-0 opacity-0'}`}>
-                    {item.icon}
+                  HR
+                </span>
+                <div className="min-w-0">
+                  <div className="truncate text-[12.5px] font-medium text-[#181818]">Hassan Raza</div>
+                  <div className="truncate text-[11px] text-[#7A7D85]">Owner · {MASTER_VERSION}</div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        )}
+
+        {/* DESKTOP FLOATING STICKY LEFT SIDEBAR */}
+        <aside
+          aria-label="Sidebar navigation"
+          style={{
+            transition: reduceMotion
+              ? 'none'
+              : 'width 0.42s cubic-bezier(0.22, 1, 0.36, 1), padding 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+          className={`ai-sidebar-in sticky top-4 hidden h-[calc(100vh-2rem)] shrink-0 flex-col justify-between overflow-hidden rounded-[26px] bg-white shadow-[0_2px_16px_rgba(0,0,0,0.035)] lg:flex ${
+            sidebarCollapsed ? 'w-[68px] p-3' : 'w-[228px] p-3.5'
+          }`}
+        >
+          <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
+            {/* Brand + Collapse toggle (when collapsed, logo swaps smoothly to expand icon on hover!) */}
+            <div className={`mb-4 flex items-center ${sidebarCollapsed ? 'justify-center' : 'justify-between px-1'}`}>
+              {sidebarCollapsed ? (
+                <button
+                  type="button"
+                  onClick={() => setSidebarCollapsed(false)}
+                  aria-label="Expand sidebar"
+                  title="Expand sidebar"
+                  className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-transform hover:scale-105"
+                  style={{
+                    backgroundColor: currentAccent.color,
+                    boxShadow: `0 6px 16px -6px color-mix(in srgb, ${currentAccent.color} 55%, transparent)`,
+                  }}
+                >
+                  <span className="text-[17px] font-bold leading-none transition-opacity duration-200 group-hover:opacity-0">
+                    C
                   </span>
-                  <span>{item.label}</span>
+                  <ChevronDown className="absolute h-4 w-4 -rotate-90 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
                 </button>
-              );
-            })}
-          </nav>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => navigate('overview')}
+                    className="flex shrink-0 items-center gap-2.5"
+                  >
+                    <span
+                      className="ai-pop-scale flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white"
+                      style={{
+                        backgroundColor: currentAccent.color,
+                        boxShadow: `0 6px 16px -6px color-mix(in srgb, ${currentAccent.color} 55%, transparent)`,
+                        animationDelay: '40ms',
+                      }}
+                    >
+                      <span className="text-[17px] font-bold leading-none">C</span>
+                    </span>
+                    <span
+                      className="ai-wordmark-wipe text-[18px] font-semibold tracking-[-0.03em] text-[#181818]"
+                      style={{ animationDelay: '120ms' }}
+                    >
+                      contentflow
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSidebarCollapsed(true)}
+                    aria-label="Collapse sidebar"
+                    title="Collapse sidebar"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F5F5F7] text-[#5E6068] transition-colors hover:bg-[#EAEAEF] hover:text-[#181818]"
+                  >
+                    <ChevronDown className="h-3.5 w-3.5 rotate-90" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* Vertical Navigation with SMOOTH VERTICALLY SLIDING Pill Thumb */}
+            <nav ref={navBarRef} aria-label="Primary navigation" className="relative flex flex-col gap-1">
+              {/* Layer z-10: Flat crisp sliding active pill thumb (circle when collapsed, pill when expanded) */}
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute z-10 bg-[#181818] will-change-[transform,height,width] ${
+                  sidebarCollapsed ? 'left-1/2 -ml-5 w-10 rounded-full' : 'inset-x-0 rounded-xl'
+                }`}
+                style={{
+                  top: 0,
+                  transform: `translateY(${navThumb.top}px)`,
+                  height: `${navThumb.height}px`,
+                  transition: reduceMotion
+                    ? 'none'
+                    : 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), height 0.42s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.32s cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+              />
+              {!sidebarCollapsed && (
+                <div className="mb-1 mt-1 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8E9299]">
+                  Platform
+                </div>
+              )}
+              {NAV_PILLS.slice(0, 4).map((item, navIdx) => {
+                const isAct = active === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    ref={(el) => {
+                      navBtnRefs.current[item.id] = el;
+                    }}
+                    type="button"
+                    title={sidebarCollapsed ? item.label : undefined}
+                    onClick={() => navigate(item.id)}
+                    style={{ animationDelay: `${140 + navIdx * 35}ms` }}
+                    className={`ai-rv relative z-20 flex items-center bg-transparent text-[13px] font-medium transition-colors duration-300 ${
+                      sidebarCollapsed
+                        ? 'mx-auto h-10 w-10 justify-center rounded-full px-0'
+                        : 'h-9 w-full justify-between rounded-xl px-3.5'
+                    } ${isAct ? 'text-white' : 'text-[#4B4D54] hover:bg-[#F5F5F7] hover:text-[#181818]'}`}
+                  >
+                    <span className={`flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'}`}>
+                      <span className={isAct ? 'text-white' : 'text-[#7A7D85]'}>{item.icon}</span>
+                      {!sidebarCollapsed && <span>{item.label}</span>}
+                    </span>
+                    {!sidebarCollapsed && item.id === 'websites' && (
+                      <span className={`rounded-full px-2 py-0.5 text-[10.5px] tabular-nums ${isAct ? 'bg-white/20 text-white' : 'bg-[#F5F5F7] text-[#7A7D85]'}`}>
+                        {stats.total}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+
+              {!sidebarCollapsed ? (
+                <div className="mb-1 mt-4 flex items-center gap-2 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8E9299]">
+                  <span>Operations</span>
+                  <span className="h-px flex-1 bg-[#F0F0F2]" />
+                </div>
+              ) : (
+                <div className="mx-auto my-2 h-px w-6 bg-[#EFEFF1]" />
+              )}
+              {NAV_PILLS.slice(4).map((item, navIdx) => {
+                const isAct = active === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    ref={(el) => {
+                      navBtnRefs.current[item.id] = el;
+                    }}
+                    type="button"
+                    title={sidebarCollapsed ? item.label : undefined}
+                    onClick={() => navigate(item.id)}
+                    style={{ animationDelay: `${280 + navIdx * 35}ms` }}
+                    className={`ai-rv relative z-20 flex items-center bg-transparent text-[13px] font-medium transition-colors duration-300 ${
+                      sidebarCollapsed
+                        ? 'mx-auto h-10 w-10 justify-center rounded-full px-0'
+                        : 'h-9 w-full justify-between rounded-xl px-3.5'
+                    } ${isAct ? 'text-white' : 'text-[#4B4D54] hover:bg-[#F5F5F7] hover:text-[#181818]'}`}
+                  >
+                    <span className={`flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'}`}>
+                      <span className={isAct ? 'text-white' : 'text-[#7A7D85]'}>{item.icon}</span>
+                      {!sidebarCollapsed && <span>{item.label}</span>}
+                    </span>
+                    {!sidebarCollapsed && item.id === 'security' && openSecurityAlerts > 0 && (
+                      <span
+                        className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold text-white tabular-nums"
+                        style={{ backgroundColor: currentAccent.color }}
+                      >
+                        {openSecurityAlerts}
+                      </span>
+                    )}
+                    {!sidebarCollapsed && item.id === 'migrations' && migFailed > 0 && (
+                      <span className="rounded-full bg-[#FDEBEC] px-2 py-0.5 text-[10.5px] font-semibold text-[#DC4C4C] tabular-nums">
+                        {migFailed}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Bottom: Quick Action + Version Status + Owner Profile Chip */}
+          <div className="mt-4 space-y-2.5 border-t border-[#F2F2F4] pt-3">
+            <button
+              type="button"
+              onClick={() => setAddOpen(true)}
+              title="Add Website"
+              className={`flex items-center justify-center gap-2 text-[12.5px] font-medium text-white transition-all hover:opacity-95 ${
+                sidebarCollapsed ? 'mx-auto h-10 w-10 rounded-full p-0' : 'w-full rounded-2xl px-3.5 py-2.5'
+              }`}
+              style={{
+                background: `linear-gradient(135deg, ${currentAccent.color} 0%, ${currentAccent.end} 100%)`,
+                boxShadow: `0 8px 18px -8px color-mix(in srgb, ${currentAccent.color} 55%, transparent)`,
+              }}
+            >
+              <Plus className="h-4 w-4 shrink-0" />
+              {!sidebarCollapsed && <span>Add Website</span>}
+            </button>
+            {!sidebarCollapsed && (
+              <div className="flex items-center justify-between rounded-2xl bg-[#F5F5F7] px-3 py-2 text-[11px]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#181818]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
+                  {MASTER_VERSION}
+                </span>
+                <span className="text-[#7A7D85]">All healthy</span>
+              </div>
+            )}
+            <div className={`flex items-center rounded-2xl ${sidebarCollapsed ? 'justify-center bg-transparent p-0' : 'gap-2.5 bg-[#F5F5F7] p-2'}`}>
+              <span
+                title={sidebarCollapsed ? 'Hassan Raza · Super Admin' : undefined}
+                className={`flex shrink-0 items-center justify-center rounded-full text-[11.5px] font-semibold text-white ${
+                  sidebarCollapsed ? 'h-10 w-10' : 'h-9 w-9'
+                }`}
+                style={{ backgroundColor: currentAccent.color }}
+              >
+                HR
+              </span>
+              {!sidebarCollapsed && (
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[12.5px] font-medium text-[#181818]">Hassan Raza</div>
+                  <div className="truncate text-[10.5px] text-[#7A7D85]">Super Admin</div>
+                </div>
+              )}
+            </div>
+          </div>
+        </aside>
+
+        {/* MAIN WORKSPACE COLUMN */}
+        <main className="min-w-0 flex-1">
+        {/* SLIM TOP UTILITY BAR — clean global search + right utility buttons */}
+        <header className="mb-5 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <button
+              type="button"
+              aria-label="Open menu"
+              onClick={() => setMobileNavOpen(true)}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#181818] shadow-[0_2px_8px_rgba(0,0,0,0.04)] lg:hidden"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div className="relative w-full max-w-xs sm:max-w-sm">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8E9299]" />
+              <input
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  if (active !== 'websites' && e.target.value.trim()) {
+                    setActive('websites');
+                  }
+                }}
+                placeholder="Search websites, domains, DBs..."
+                className="h-9 w-full rounded-full bg-white pl-9 pr-4 text-[12.5px] text-[#181818] shadow-[0_2px_10px_rgba(0,0,0,0.03)] outline-none placeholder:text-[#9CA3AF] focus:ring-2 focus:ring-[#181818]/10"
+              />
+            </div>
+          </div>
 
           {/* Right: Exact 3 circular utility buttons (Bell w/ halo, Settings gear, EN language) + Avatar */}
-          <div ref={headerMenuRef} className="order-2 relative flex shrink-0 items-center gap-1.5 lg:order-3 xl:gap-2">
+          <div ref={headerMenuRef} className="relative flex shrink-0 items-center gap-1.5 xl:gap-2">
             {/* 1. Bell Notifications */}
             <div className="relative">
               <button
@@ -737,7 +981,7 @@ export default function AiDashboardV2() {
                 )}
               </button>
               {headerMenu === 'notif' && (
-                <div className="ai-pop-in absolute right-0 top-12 z-50 w-80 overflow-hidden rounded-2xl border border-[#EFEFF1] bg-white shadow-[0_20px_48px_-16px_rgba(24,24,24,0.22)]">
+                <div className="ai-wave-pop absolute right-0 top-12 z-50 w-80 overflow-hidden rounded-2xl border border-[#EFEFF1] bg-white shadow-[0_20px_48px_-16px_rgba(24,24,24,0.22)]">
                   <div className="flex items-center justify-between border-b border-[#F2F2F4] px-4 py-3">
                     <span className="text-[13px] font-semibold text-[#181818]">Notifications ({totalOpenAlerts})</span>
                     {openSecurityAlerts > 0 && (
@@ -994,7 +1238,7 @@ export default function AiDashboardV2() {
                 {langCode}
               </button>
               {headerMenu === 'lang' && (
-                <div className="ai-pop-in absolute right-0 top-12 z-50 w-44 overflow-hidden rounded-2xl border border-[#EFEFF1] bg-white p-1.5 shadow-[0_20px_48px_-16px_rgba(24,24,24,0.22)]">
+                <div className="ai-wave-pop absolute right-0 top-12 z-50 w-44 overflow-hidden rounded-2xl border border-[#EFEFF1] bg-white p-1.5 shadow-[0_20px_48px_-16px_rgba(24,24,24,0.22)]">
                   {LANG_OPTIONS.map((lang) => {
                     const sel = lang.code === langCode;
                     return (
@@ -1071,7 +1315,7 @@ export default function AiDashboardV2() {
                 {periodOpen && (
                   <div
                     role="menu"
-                    className="ai-pop-in absolute right-0 top-12 z-50 w-48 overflow-hidden rounded-2xl border border-[#EFEFF1] bg-white p-1.5 shadow-[0_18px_40px_-14px_rgba(24,24,24,0.2)]"
+                    className="ai-wave-pop absolute right-0 top-12 z-50 w-48 overflow-hidden rounded-2xl border border-[#EFEFF1] bg-white p-1.5 shadow-[0_18px_40px_-14px_rgba(24,24,24,0.2)]"
                   >
                     {PERIOD_OPTIONS.map((opt) => {
                       const selected = opt.id === periodId;
@@ -1255,25 +1499,25 @@ export default function AiDashboardV2() {
                       <button
                         type="button"
                         onClick={() => setAddOpen(true)}
-                        className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#181818] px-4 text-[12.5px] font-medium text-white hover:bg-[#2C2C2C]"
+                        className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#181818] px-3 text-[12px] font-medium text-white hover:bg-[#2C2C2C]"
                       >
-                        <Plus className="h-3.5 w-3.5" />
+                        <Plus className="h-3.5 w-3.5 shrink-0" />
                         Add Website
                       </button>
                       <button
                         type="button"
                         onClick={() => navigate('migrations')}
-                        className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#F4F4F6] px-4 text-[12.5px] font-medium text-[#181818] hover:bg-[#E7E7EA]"
+                        className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#F4F4F6] px-3 text-[12px] font-medium text-[#181818] hover:bg-[#E7E7EA]"
                       >
-                        <Layers className="h-3.5 w-3.5" />
-                        Run Migration
+                        <Layers className="h-3.5 w-3.5 shrink-0" />
+                        Migrate
                       </button>
                       <button
                         type="button"
                         onClick={() => navigate('versions')}
-                        className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#F4F4F6] px-4 text-[12.5px] font-medium text-[#181818] hover:bg-[#E7E7EA]"
+                        className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#F4F4F6] px-3 text-[12px] font-medium text-[#181818] hover:bg-[#E7E7EA]"
                       >
-                        <GitBranch className="h-3.5 w-3.5" />
+                        <GitBranch className="h-3.5 w-3.5 shrink-0" />
                         Deploy
                       </button>
                     </div>
@@ -1293,10 +1537,10 @@ export default function AiDashboardV2() {
                         <Activity className="h-4 w-4 text-[#5E6068]" />
                         <span>Total Requests</span>
                       </div>
-                      <div className="mt-5 text-[32px] font-medium leading-none tracking-[-0.03em] text-[#181818] tabular-nums">
+                      <div className="mt-5 whitespace-nowrap text-[28px] font-medium leading-none tracking-[-0.03em] text-[#181818] tabular-nums xl:text-[31px]">
                         {animReq.toLocaleString()}
                       </div>
-                      <div className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11.5px]">
+                      <div className="mt-4 inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11px]">
                         <span
                           className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[9px] text-white"
                           style={{ backgroundColor: currentAccent.color }}
@@ -1329,52 +1573,81 @@ export default function AiDashboardV2() {
                       </div>
                     </div>
 
-                    {/* Card 3: Healthy Databases — exact codexrui Net Profit 3-segment stacked bar */}
+                    {/* Card 3: Healthy Databases — BetterStack / Statuspage 50-DB live bar matrix */}
                     <div
                       className="ai-card-in flex flex-col justify-between rounded-[26px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.024)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-18px_rgba(24,24,24,0.14)]"
                       style={{ animationDelay: '190ms' }}
                     >
                       <div>
-                        <div className="flex items-center gap-2 text-[14px] font-medium text-[#181818]">
-                          <Database className="h-4 w-4 text-[#5E6068]" />
-                          <span>Healthy Databases</span>
-                        </div>
-                        <div className="mt-4 text-[32px] font-medium leading-none tracking-[-0.03em] text-[#181818] tabular-nums">
-                          {animHealthyDbs}
-                          <span className="ml-1.5 text-[20px] font-normal text-[#9CA3AF]">/ {stats.total}</span>
-                        </div>
-                        <div className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11.5px]">
-                          <span
-                            className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[9px] text-white"
-                            style={{ backgroundColor: currentAccent.color }}
-                          >
-                            ↗
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2 text-[14px] font-medium text-[#181818]">
+                            <Database className="h-4 w-4 text-[#5E6068]" />
+                            <span>Healthy Databases</span>
+                          </div>
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#059669]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                            {dbPct}% healthy
                           </span>
-                          <span className="font-medium" style={{ color: currentAccent.color }}>{dbPct}%</span>
-                          <span className="text-[#7A7D85]">healthy pool</span>
+                        </div>
+
+                        <div className="mt-4 flex items-baseline justify-between">
+                          <div className="flex items-baseline leading-none">
+                            <span className="text-[36px] font-semibold tracking-[-0.04em] text-[#181818] tabular-nums">
+                              {animHealthyDbs}
+                            </span>
+                            <span className="ml-1.5 text-[18px] font-normal text-[#9CA3AF] tabular-nums">
+                              / {stats.total}
+                            </span>
+                          </div>
+                          <span className="text-[11px] font-medium text-[#8E9299]">
+                            Isolated instances
+                          </span>
                         </div>
                       </div>
-                      {/* Exact 3-segment stacked bar + legend */}
+
+                      {/* 50-block Statuspage/BetterStack live heartbeat matrix (2 rows x 25 bars) */}
                       <div className="mt-5">
-                        <div className="mb-1.5 flex items-center justify-between text-[10.5px] font-medium">
-                          <span className="text-[#7A7D85]">{activePct}%</span>
-                          <span
-                            className="rounded-full px-2 py-0.5 text-[10px] font-semibold text-white"
-                            style={{ backgroundColor: currentAccent.color }}
-                          >
-                            {stats.healthyDbs} DBs
+                        <div className="grid grid-cols-25 gap-[3px]" style={{ gridTemplateColumns: 'repeat(25, minmax(0, 1fr))' }}>
+                          {Array.from({ length: Math.min(50, Math.max(1, stats.total)) }).map((_, idx) => {
+                            const warnCount = Math.max(0, stats.total - stats.healthyDbs - stats.criticalDbs);
+                            const healthyCutoff = stats.healthyDbs;
+                            const warnCutoff = Math.min(stats.total, stats.healthyDbs + warnCount);
+                            const status =
+                              idx < healthyCutoff ? 'healthy' : idx < warnCutoff ? 'warning' : 'critical';
+                            const bg =
+                              status === 'healthy'
+                                ? '#10B981'
+                                : status === 'warning'
+                                  ? '#F59E0B'
+                                  : '#EF4444';
+                            return (
+                              <span
+                                key={idx}
+                                title={`DB #${idx + 1} · ${status}`}
+                                className="h-7 rounded-[3px] transition-transform duration-150 hover:scale-y-125"
+                                style={{
+                                  backgroundColor: bg,
+                                  opacity: status === 'healthy' ? 0.86 : 1,
+                                }}
+                              />
+                            );
+                          })}
+                        </div>
+
+                        {/* Clean compact status legend */}
+                        <div className="mt-3.5 flex items-center justify-between border-t border-[#F2F2F4] pt-2.5 text-[11px] font-medium">
+                          <span className="inline-flex items-center gap-1.5 text-[#181818] tabular-nums">
+                            <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                            {stats.healthyDbs} Healthy
                           </span>
-                          <span className="text-[#2EA77B]">{migPct}%</span>
-                        </div>
-                        <div className="flex h-2 w-full gap-1 overflow-hidden">
-                          <div className="h-2 rounded-full bg-[#181818]" style={{ width: '38%', backgroundColor: themeMode === 'dark' ? '#A1A1AA' : '#181818' }} />
-                          <div className="h-2 rounded-full" style={{ width: '36%', backgroundColor: currentAccent.color }} />
-                          <div className="h-2 flex-1 rounded-full bg-[#2EA77B]" />
-                        </div>
-                        <div className="mt-2 flex items-center justify-between text-[10px] text-[#8E9299]">
-                          <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: themeMode === 'dark' ? '#A1A1AA' : '#181818' }} /> Active</span>
-                          <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: currentAccent.color }} /> Healthy</span>
-                          <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#2EA77B]" /> Migrated</span>
+                          <span className="inline-flex items-center gap-1.5 text-[#7A7D85] tabular-nums">
+                            <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
+                            {Math.max(0, stats.total - stats.healthyDbs - stats.criticalDbs)} Warn
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 text-[#7A7D85] tabular-nums">
+                            <span className="h-2 w-2 rounded-full bg-[#EF4444]" />
+                            {stats.criticalDbs} Crit
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -1896,55 +2169,112 @@ export default function AiDashboardV2() {
                 </div>
               </div>
 
-              {/* RIGHT: Signature Dark Charcoal Infrastructure Targets Card */}
+              {/* RIGHT: Sculpted Vertical Equalizer Pillars — Infrastructure Targets Card */}
               <div
-                className="ai-card-in flex flex-col justify-between rounded-[26px] bg-[#181818] p-6 text-white shadow-[0_14px_34px_-18px_rgba(0,0,0,0.45)] xl:col-span-6"
+                className="ai-card-in relative flex flex-col justify-between overflow-hidden rounded-[26px] bg-[#141416] p-6 text-white shadow-[0_18px_40px_-20px_rgba(0,0,0,0.5)] xl:col-span-6"
                 style={{ animationDelay: '330ms' }}
               >
+                {/* Header */}
                 <div className="mb-4 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="ai-keep-white flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#181818]">
-                      <Layers className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <div className="text-[15px] font-medium">Infrastructure Targets</div>
-                      <div className="text-[11.5px] text-white/60">Real-time fleet SLA goals</div>
+                  <div>
+                    <div className="text-[15px] font-semibold tracking-[-0.01em] text-white">
+                      Infrastructure Targets
+                    </div>
+                    <div className="mt-0.5 text-[11.5px] text-white/50">
+                      Fleet SLA average · <span className="font-semibold text-white/90 tabular-nums">{overallPct}%</span>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigate('migrations')}
-                    className="ai-keep-white rounded-full bg-white px-4 py-1.5 text-[11.5px] font-medium text-[#181818] hover:bg-[#EFEFEF]"
+                    className="ai-keep-white shrink-0 rounded-full bg-white px-4 py-1.5 text-[11.5px] font-semibold text-[#181818] transition-transform hover:-translate-y-0.5 hover:bg-[#F4F4F5]"
                   >
                     + Run Check
                   </button>
                 </div>
 
-                <div className="space-y-2.5">
+                {/* 3 Tall Vertical Sculpted Glass Pillar Columns */}
+                <div className="grid grid-cols-3 gap-3.5 pt-2">
                   {[
-                    { label: 'Active Websites Target', val: `${stats.activeCount}/${stats.total}`, pct: activePct },
-                    { label: 'Isolated DB Health', val: `${stats.healthyDbs}/${stats.total}`, pct: dbPct },
-                    { label: 'Latest Schema Migration', val: `${migDone}/${latestMig?.results.length || stats.total}`, pct: migPct },
-                  ].map((g) => (
-                    <div key={g.label} className="rounded-2xl bg-[#262629] px-4 py-3.5">
-                      <div className="mb-2 flex items-center justify-between text-xs">
-                        <span className="font-medium text-white">{g.label}</span>
-                        <span className="tabular-nums text-[11px] text-white/80">
-                          {g.val} · <span className="font-semibold text-white">{g.pct}%</span>
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                    {
+                      label: 'Websites',
+                      ratio: `${stats.activeCount}/${stats.total}`,
+                      pct: activePct,
+                      fill: 'linear-gradient(180deg, #FFFFFF 0%, #E4E4E7 100%)',
+                      inkClass: 'text-[#181818]',
+                      subClass: 'text-[#52525B]',
+                      onClick: () => navigate('websites'),
+                    },
+                    {
+                      label: 'Databases',
+                      ratio: `${stats.healthyDbs}/${stats.total}`,
+                      pct: dbPct,
+                      fill: `linear-gradient(180deg, ${currentAccent.color} 0%, ${currentAccent.end} 100%)`,
+                      inkClass: 'text-white',
+                      subClass: 'text-white/75',
+                      onClick: () => navigate('databases'),
+                    },
+                    {
+                      label: 'Migrations',
+                      ratio: `${migDone}/${latestMig?.results.length || stats.total}`,
+                      pct: migPct,
+                      fill: 'linear-gradient(180deg, #34D399 0%, #059669 100%)',
+                      inkClass: 'text-white',
+                      subClass: 'text-white/80',
+                      onClick: () => navigate('migrations'),
+                    },
+                  ].map((col) => (
+                    <button
+                      key={col.label}
+                      type="button"
+                      onClick={col.onClick}
+                      className="group flex flex-col items-stretch text-left transition-transform duration-200 hover:-translate-y-1"
+                    >
+                      {/* Vertical track capsule */}
+                      <div
+                        className="relative flex h-[176px] w-full flex-col justify-end overflow-hidden rounded-[20px] border border-white/[0.08] bg-white/[0.04] p-1.5"
+                        style={{
+                          backgroundImage:
+                            'repeating-linear-gradient(-45deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 2px, transparent 2px, transparent 8px)',
+                        }}
+                      >
                         <div
-                          className="ai-fill-in h-1.5 rounded-full transition-all duration-300"
+                          className="ai-bar-rise flex w-full flex-col justify-between rounded-[15px] p-3.5 shadow-lg transition-all duration-500"
                           style={{
-                            width: `${g.pct}%`,
-                            animationDelay: '620ms',
-                            backgroundColor: currentAccent.color,
+                            height: `${Math.max(46, Math.min(100, col.pct))}%`,
+                            background: col.fill,
                           }}
-                        />
+                        >
+                          <span className={`text-[24px] font-semibold leading-none tracking-[-0.04em] tabular-nums ${col.inkClass}`}>
+                            {col.pct}%
+                          </span>
+                          <div>
+                            <div className={`text-[12px] font-semibold leading-tight ${col.inkClass}`}>
+                              {col.label}
+                            </div>
+                            <div className={`mt-0.5 text-[10.5px] font-medium tabular-nums ${col.subClass}`}>
+                              {col.ratio} nodes
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                    </div>
+                    </button>
                   ))}
+                </div>
+
+                {/* Minimal Footer */}
+                <div className="mt-4 flex items-center justify-between text-[11px] text-white/50">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                    All systems synced
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => navigate('migrations')}
+                    className="font-medium text-white/80 transition-colors hover:text-white"
+                  >
+                    View SLA →
+                  </button>
                 </div>
               </div>
             </div>
@@ -3201,12 +3531,13 @@ export default function AiDashboardV2() {
             </div>
           </div>
         )}
+        </main>
       </div>
 
       {/* ADD WEBSITE MODAL */}
       {addOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]" onClick={() => setAddOpen(false)}>
-          <div className="ai-pop-in w-full max-w-md rounded-[24px] border border-[#ECECEE] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="ai-backdrop-in fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]" onClick={() => setAddOpen(false)}>
+          <div className="ai-modal-wave w-full max-w-md rounded-[24px] border border-[#ECECEE] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-[#181818]">Provision New Website</h2>
               <button type="button" onClick={() => setAddOpen(false)} className="rounded-full p-1 hover:bg-[#F5F5F7]">
@@ -3255,8 +3586,8 @@ export default function AiDashboardV2() {
 
       {/* EDIT WEBSITE MODAL */}
       {editSite && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]" onClick={() => setEditSite(null)}>
-          <div className="ai-pop-in w-full max-w-md rounded-[24px] border border-[#ECECEE] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="ai-backdrop-in fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]" onClick={() => setEditSite(null)}>
+          <div className="ai-modal-wave w-full max-w-md rounded-[24px] border border-[#ECECEE] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-[#181818]">Edit Website Details</h2>
               <button type="button" onClick={() => setEditSite(null)} className="rounded-full p-1 hover:bg-[#F5F5F7]">
@@ -3320,7 +3651,7 @@ export default function AiDashboardV2() {
       )}
 
       {toast && (
-        <div className="ai-pop-in fixed bottom-16 right-5 z-[110] inline-flex items-center gap-2 rounded-full bg-[#181818] px-4 py-2.5 text-xs font-medium text-white shadow-xl sm:bottom-5">
+        <div className="ai-toast-wave fixed bottom-16 right-5 z-[110] inline-flex items-center gap-2 rounded-full bg-[#181818] px-4 py-2.5 text-xs font-medium text-white shadow-xl sm:bottom-5">
           <AlertTriangle style={{ color: currentAccent.color }} className="h-3.5 w-3.5" />
           {toast}
         </div>
